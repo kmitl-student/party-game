@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ไพ่วงเหล้า</title>
-<meta name="claude:search" content="เกมไพ่สำหรับเล่นในวงเหล้า เปิดบนมือถือเครื่องเดียวแล้วผลัดกันจั่ว ไพ่แต่ละใบสั่งให้ดื่ม แจก เล่นมินิเกม ตั้งกฎ หรือรับบทบาทพิเศษ มีแก้วราชาที่ใบที่สี่ต้องดื่มหมด เป็นเกมแนวไพ่ดื่มบนโต๊ะสีแดงเข้ม ปรับระดับความแรงได้สามระดับ">
+<meta name="claude:search" content="เกมไพ่สำหรับเล่นในวงเหล้า เปิดบนมือถือเครื่องเดียวแล้วผลัดกันจั่ว ไพ่แต่ละใบสั่งให้ดื่ม แจก เล่นมินิเกม ตั้งกฎ หรือรับบทบาทพิเศษ มีแก้วราชาที่ใบที่สี่ต้องดื่มหมด เป็นเกมแนวไพ่ดื่มบนโต๊ะสีแดงเข้ม ปรับระดับความแรงได้สามระดับ มีโหมดจีบสำหรับวงชายหญิงที่แซวกันให้เขิน และเลือกสถานที่ได้ทั้งบ้าน ร้านนั่งชิว หรือผับเสียงดัง">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Mitr:wght@500;600&family=IBM+Plex+Sans+Thai:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#8a0e23;--bg2:#5e0716;--ink:#fff4ef;--mute:#f5c9cf;--card:#fffdfb;--cink:#1d1114;--acc:#ffd23f;--red:#c8102e;--blue:#1d4ed8;--orange:#e85d04;--blk:#18181b}
+:root{color-scheme:dark;--bg:#8a0e23;--bg2:#5e0716;--ink:#fff4ef;--mute:#f5c9cf;--card:#fffdfb;--cink:#1d1114;--acc:#ffd23f;--red:#c8102e;--blue:#1d4ed8;--orange:#e85d04;--blk:#18181b;--pink:#e11d74}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;color:var(--ink);font:16px/1.55 "IBM Plex Sans Thai",system-ui,sans-serif;overflow-x:clip;
@@ -36,6 +36,10 @@ button:active{transform:translateY(1px)}
 .chip button{background:none;color:var(--red);min-height:36px;min-width:36px;padding:0;font-size:20px;line-height:1}
 .note{color:var(--mute);font-size:14px;margin:8px 0 0}
 .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.seg button.wide{grid-column:1/-1}
+.seg button.love{grid-column:1/-1;background:rgba(255,120,170,.22)}
+.seg button.love[aria-pressed=true]{background:#ff6fa5;color:#3b0019}
+.seg button.love[aria-pressed=true] small{color:#5c0a2c}
 .seg button{display:grid;gap:2px;padding:10px 6px;text-align:center}
 .seg button small{font-size:13px;color:var(--mute)}
 .seg button[aria-pressed=true]{background:var(--acc);color:var(--cink)}
@@ -68,7 +72,7 @@ button:active{transform:translateY(1px)}
 .back .mark{background:#fff;color:var(--red);border-radius:16px;padding:16px 18px;text-align:center}
 .back .mark b{display:block;font:600 26px Mitr,sans-serif}
 .back .mark span{font-size:14px;color:#6b2a33}
-.card.s-game{--s:var(--blue)}.card.s-dare{--s:var(--orange)}.card.s-spec{--s:var(--blk)}
+.card.s-love{--s:var(--pink)}.card.s-love em{background:#ffe0ec}.card.s-game{--s:var(--blue)}.card.s-dare{--s:var(--orange)}.card.s-spec{--s:var(--blk)}
 .corner{display:flex;align-items:center;gap:6px;color:var(--s);font:600 15px Mitr,sans-serif}
 .corner svg{width:26px;height:26px;flex:none}
 .corner.br{justify-self:end;transform:rotate(180deg)}
@@ -125,12 +129,22 @@ dialog button.warn{background:var(--red);color:#fff}
       <button data-l="1">สุภาพ<small>เล่นได้ทุกวง</small></button>
       <button data-l="2">กลาง ๆ<small>เริ่มมีคำถามแซว</small></button>
       <button data-l="3">แรง<small>เฉพาะวงสนิท</small></button>
+      <button data-l="4" class="love">โหมดจีบ<small>วงชายหญิง แซวกันให้เขิน จับมือ ป้อนกับแกล้ม ถามเรื่องสเปก</small></button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3>เล่นที่ไหน</h3>
+    <div class="seg" id="ven">
+      <button data-v="home">บ้าน / ห้อง<small>ได้ทุกการ์ด</small></button>
+      <button data-v="chill">ร้านนั่งชิว<small>เน้นคุย ไม่เสียงดัง</small></button>
+      <button data-v="pub">ผับ เสียงดัง<small>ใบ้ ชี้ เต้น ไม่ต้องได้ยินกัน</small></button>
     </div>
   </div>
 
   <button class="go" id="start">สับไพ่ เริ่มเลย</button>
   <button class="ghost hide" id="resume">เล่นต่อจากเกมเดิม</button>
-  <p class="note" style="text-align:center">ทุกคำสั่งให้ดื่ม จะดื่มน้ำเปล่าแทนก็ได้ ไม่มีใครบังคับ</p>
+  <p class="note" style="text-align:center">ทุกคำสั่งให้ดื่ม จะดื่มน้ำเปล่าแทนก็ได้ และคำท้าข้อไหนไม่โอเคก็ดื่มข้ามได้เสมอ</p>
 </section>
 
 <section id="game" class="hide">
@@ -170,6 +184,7 @@ const ICON={
   drink:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h12l-1.6 17a1 1 0 0 1-1 1H8.6a1 1 0 0 1-1-1z"/><path d="M6.8 9h10.4" /></svg>',
   game:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.3" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/></svg>',
   dare:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6z"/></svg>',
+  love:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z"/></svg>',
   spec:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 18 4.5 7l5 4.5L12 5l2.5 6.5 5-4.5L21 18z"/><rect x="3" y="19" width="18" height="2" rx="1"/></svg>'
 };
 const SUIT={drink:'drink',give:'drink',all:'drink',game:'game',vote:'game',truth:'dare',dare:'dare',rule:'spec',role:'spec',item:'spec',mate:'spec',king:'spec'};
@@ -216,17 +231,118 @@ const POOL=[
 ['role',1,2,'ราชานิ้วโป้ง','{me} วางนิ้วโป้งบนขอบโต๊ะเมื่อไหร่ก็ได้ คนสุดท้ายที่ทำตามดื่ม จนกว่าจะมีราชาคนใหม่','ราชานิ้วโป้ง'],
 ['item',1,2,'บัตรเข้าห้องน้ำ','{me} เก็บบัตรนี้ไว้ ใช้ไปห้องน้ำได้ 1 ครั้ง\nใครไปโดยไม่มีบัตรดื่ม 1 อึก','บัตรเข้าห้องน้ำ'],
 ['item',1,1,'บัตรสะท้อน','{me} เก็บบัตรนี้ไว้ ใช้โยนการดื่มครั้งหนึ่งไปให้คนอื่น','บัตรสะท้อน'],
+['truth',9,3,'ใครเคย','ใครเคย{nh}\nดื่ม!'],
+['vote',9,3,'ใครน่าจะ...','นับ 1-2-3 แล้วทุกคนชี้คนที่น่าจะ{ml}\nคนโดนชี้เยอะสุดดื่ม'],
+['truth',9,3,'ตอบหรือดื่ม','{me} ตอบตามจริง:\n{q}\nไม่ตอบดื่ม 2 อึก'],
+['truth',9,1,'ชวนเดต','ถ้าพรุ่งนี้ต้องชวนคนในวงไปเดต {me} จะชวนใคร ไปที่ไหน\nไม่ตอบดื่ม 2 อึก'],
+['dare',9,2,'จับมือ','{me} จับมือ {rand} ไว้จนกว่าจะเปิดไพ่ไปอีก 3 ใบ\nปล่อยก่อนดื่มทั้งคู่'],
+['dare',9,2,'ย้ายที่นั่ง','{me} ย้ายไปนั่งข้างคนที่อยากนั่งด้วยที่สุดในวง จนจบสำรับ\nไม่ย้ายดื่ม 2 อึก'],
+['dare',9,2,'ป้อนกับแกล้ม','{me} ป้อนกับแกล้มให้ {rand} 1 คำ\nไม่ป้อนดื่ม 2 อึก'],
+['dare',9,1,'จ้องตา 10 วิ','{me} จ้องตา {rand} 10 วินาที ห้ามหลบ ห้ามหัวเราะ\nใครหลุดก่อนดื่ม'],
+['dare',9,2,'มุกจีบ','{me} ใช้มุกจีบกับ {rand} 1 มุก\nเขายิ้ม เขาดื่ม / เขาไม่ยิ้ม {me} ดื่ม'],
+['dare',9,1,'ชมแบบจริงใจ','{me} บอก {rand} ว่าชอบอะไรในตัวเขาที่สุด 1 อย่าง\nไม่พูดดื่ม 2 อึก'],
+['dare',9,1,'แก้วเดียวกัน','{me} กับ {rand} ดื่มจากแก้วเดียวกันคนละอึก'],
+['dare',9,2,'คล้องแขนดื่ม','{me} คล้องแขน {rand} แล้วดื่มพร้อมกันแบบงานแต่ง'],
+['dare',9,1,'กอด 5 วิ','{me} กอด {rand} 5 วินาที\nไม่กล้าดื่ม 2 อึก'],
+['dare',9,1,'เสียงหวาน','{me} พูด "กลับบ้านดี ๆ นะ ถึงแล้วทักมา" กับ {rand} ด้วยเสียงหวานที่สุด\nวงตัดสินว่าไม่หวานพอ ดื่ม'],
+['dare',9,1,'ขอไอจี','{me} ขอไอจีหรือไลน์ {rand} ต่อหน้าทุกคน\nไม่กล้าดื่ม 2 อึก'],
+['dare',9,1,'กระซิบ','{me} กระซิบอะไรก็ได้ให้ {rand} เขิน\nถ้าเขายิ้ม เขาดื่ม'],
+['dare',9,1,'วาดหัวใจ','{me} ใช้นิ้ววาดหัวใจบนฝ่ามือ {rand} ช้า ๆ'],
+['dare',9,1,'เซลฟี่คู่','{me} ถ่ายเซลฟี่คู่กับ {rand} ท่าเหมือนเป็นแฟนกัน\nไม่ถ่ายดื่ม 2 อึก'],
+['game',9,1,'เป่ายิ้งฉุบหวาน','{me} เป่ายิ้งฉุบกับ {rand}\nคนแพ้ต้องพูดชมคนชนะแบบหวาน ๆ 1 ประโยค แล้วดื่ม'],
+['game',9,1,'ห้ามยิ้ม','{me} พูดคำหวานใส่ {rand} ไปเรื่อย ๆ\nใครยิ้มก่อนดื่ม'],
+['role',9,1,'เจ้าเสน่ห์','{me} เป็นเจ้าเสน่ห์ ใครสบตา {me} แล้วยิ้มต้องดื่ม จนกว่าจะมีเจ้าเสน่ห์คนใหม่','เจ้าเสน่ห์'],
+['mate',9,2,'คู่เดตคืนนี้','{me} เลือกคู่เดต 1 คน\nต่อจากนี้ทุกครั้งที่ดื่ม ต้องชนแก้วกับคู่เดตก่อน จนจบสำรับ'],
+['all',1,2,'ชนแก้วตามเพลง','เพลงถัดไปเริ่มเมื่อไหร่ ทุกคนชนแก้วแล้วดื่ม 1 อึก',null,'p'],
+['all',1,2,'เบสลง!','รอเพลงดรอปครั้งต่อไป\nคนสุดท้ายที่ยกแก้วขึ้นดื่ม',null,'p'],
+['game',1,2,'ใบ้ห้ามพูด','{me} ทำท่าใบ้ชื่อหนังหรือเพลงให้วงทาย ห้ามพูด\nไม่มีใครทายได้ใน 30 วิ {me} ดื่ม',null,'p'],
+['game',1,2,'เป่ายิ้งฉุบตามเพลง','{me} กับ {rand} เป่ายิ้งฉุบตามจังหวะเพลง\nคนแพ้ดื่ม 2 อึก',null,'p'],
+['all',1,2,'ชี้ฟ้า','ทุกคนรีบชี้นิ้วขึ้นฟ้า!\nคนสุดท้ายดื่ม',null,'p'],
+['all',1,1,'ห้องน้ำอยู่ไหน','ทุกคนรีบชี้ไปทางห้องน้ำ\nใครชี้ผิดหรือช้าสุดดื่ม',null,'p'],
+['dare',1,2,'เต้นเปิดวง','{me} ลุกเต้นท่าเด็ด 10 วินาที\nไม่เต้นดื่ม 2 อึก',null,'p'],
+['dare',2,1,'เต้นคู่','{me} ชวน {rand} เต้นด้วยกัน 1 ท่อน\nคนไม่ยอมเต้นดื่ม',null,'p'],
+['vote',1,2,'ใครเต้นแข็ง','นับ 1-2-3 ทุกคนชี้คนที่เต้นแข็งที่สุดในวง\nคนโดนชี้เยอะสุดดื่ม',null,'p'],
+['vote',1,1,'ใครเมาสุด','นับ 1-2-3 ชี้คนที่ดูเมาที่สุดตอนนี้\nคนโดนชี้เยอะสุดดื่มน้ำเปล่า 1 แก้ว',null,'p'],
+['game',1,2,'ชูนิ้ว','{me} กับ {rand} ชูนิ้วพร้อมกัน\nรวมได้เลขคู่ {me} ดื่ม / เลขคี่ {rand} ดื่ม',null,'p'],
+['game',1,1,'ตาต่อตา','ทุกคนก้มหน้า นับ 3 แล้วเงยหน้ามองใครก็ได้\nคู่ที่สบตากันพอดีดื่มทั้งคู่',null,'p'],
+['all',1,1,'เพลงนี้รู้จักไหม','เพลงต่อไปใครร้องตามได้ให้ลิปซิงก์ให้เห็น\nใครไม่รู้จักเพลงดื่ม',null,'p'],
+['dare',1,1,'รูปหมู่','{me} ถ่ายรูปหมู่ทั้งวงท่าเท่ที่สุด\nใครหลับตาในรูปดื่ม',null,'p'],
+['give',1,2,'ส่งแก้ว','{me} ส่งแก้วตัวเองให้ {rand} ดื่ม 1 อึก',null,'p'],
+['dare',2,1,'ชนโต๊ะข้าง','{me} ไปชนแก้วกับโต๊ะข้าง ๆ 1 ครั้ง\nไม่กล้าดื่ม 3 อึก',null,'p'],
+['game',1,1,'มือบนหัว','{me} แอบวางมือบนหัวตอนไหนก็ได้ก่อนเปิดใบถัดไป\nคนสุดท้ายที่ทำตามดื่ม',null,'p'],
+['rule',1,1,'ภาษามือ','{me} ตั้งท่ามือ 1 ท่าเป็นกฎ เช่น ชูนิ้วโป้งแปลว่าชนแก้ว\nใครไม่ทำตามดื่ม',null,'p'],
+['all',2,1,'ช็อตรวม','ใครอยากเล่นสั่งช็อตเล็กมาคนละแก้วแล้วชนพร้อมกัน\nไม่สั่งก็ดื่มของตัวเองแทน',null,'p'],
+['dare',3,1,'ขอเพลง','{me} ไปขอเพลงกับดีเจหรือวงดนตรี 1 เพลง\nไม่กล้าดื่ม 3 อึก',null,'p'],
+['dare',2,1,'ไฮไฟว์โต๊ะอื่น','{me} ไปไฮไฟว์คนโต๊ะอื่น 1 คน\nไม่กล้าดื่ม 2 อึก',null,'p'],
+['dare',9,2,'เต้นใกล้ ๆ','{me} ชวน {rand} เต้นด้วยกันใกล้ ๆ 1 ท่อน\nไม่กล้าดื่มทั้งคู่',null,'p'],
+['dare',9,1,'พูดข้างหู','{me} พูดข้างหู {rand} ว่าคืนนี้เขาดูดีมาก\nถ้าเขาเขิน เขาดื่ม',null,'p'],
+['game',9,1,'สบตาข้ามวง','{me} สบตา {rand} ข้ามวงจนจบท่อนเพลงนี้\nใครหลบก่อนดื่ม',null,'p'],
+['truth',1,2,'เล่าหน่อย','{me} เล่าเรื่องฮาที่สุดที่เจอเดือนนี้\nวงไม่ขำ {me} ดื่ม',null,'c'],
+['game',1,2,'สองจริงหนึ่งโกหก','{me} เล่าเรื่องตัวเอง 3 เรื่อง จริง 2 โกหก 1\nใครทายผิดดื่ม',null,'c'],
+['game',1,2,'รู้ใจกันไหม','{me} ถาม {rand} ว่า {me} ชอบกินอะไรที่สุด\nตอบผิด {rand} ดื่ม / ถูก {me} ดื่ม',null,'c'],
+['truth',1,2,'ถ้าเลือกได้','{me} เลือก: {wyr}\nใครเลือกต่างจาก {me} ดื่ม',null,'c'],
+['game',2,1,'ส่งหาใคร','{me} อ่านแชทเก่าของตัวเอง 1 ข้อความโดยไม่บอกว่าส่งหาใคร\nใครทายถูกแจกได้ 2 อึก',null,'c'],
+['truth',1,1,'เพลงประจำตัว','{me} เปิดเพลงที่ฟังบ่อยที่สุดตอนนี้ให้วงฟังเบา ๆ\nไม่ยอมเปิดดื่ม',null,'c'],
+['truth',1,2,'ความทรงจำ','{me} เล่าความทรงจำดี ๆ กับ {rand} 1 เรื่อง\nนึกไม่ออกดื่มทั้งคู่',null,'c'],
+['game',1,1,'คำเดียว','ทุกคนพูดคำเดียวที่นึกถึงเมื่อเห็นหน้า {me}\nเจ้าของคำที่ {me} ชอบที่สุดแจก 2 อึก',null,'c'],
+['game',1,2,'ตอบเร็ว','{me} ถามคำถามสั้น ๆ ทีละคนรอบวง\nตอบช้าเกิน 3 วิดื่ม',null,'c'],
+['truth',2,2,'ไม่เคยเล่า','{me} เล่าเรื่องที่ไม่เคยเล่าให้คนในวงนี้ฟัง 1 เรื่อง\nไม่เล่าดื่ม 2 อึก',null,'c'],
+['truth',1,1,'ตอนเด็กอยากเป็น','ให้วงทายว่าตอนเด็ก {me} อยากเป็นอะไร\nใครทายถูกแจก 2 อึก ไม่มีใครถูก {me} แจก',null,'c'],
+['game',1,1,'แต่งเรื่องต่อกัน','เริ่มที่ {me} แต่งนิทานคนละประโยควนรอบวง\nใครหยุดคิดนานหรือทำเรื่องพังดื่ม',null,'c'],
+['truth',2,1,'คะแนนความรัก','{me} ให้คะแนนชีวิตรักตัวเอง 1–10 พร้อมเหตุผล\nไม่ตอบดื่ม 2 อึก',null,'c'],
+['all',1,1,'เรื่องดีวันนี้','ทุกคนจิบพร้อมกัน แล้ววนบอกเรื่องดี ๆ ของวันนี้คนละ 1 เรื่อง',null,'c'],
+['truth',3,1,'สารภาพ','{me} สารภาพเรื่องที่เคยทำกับคนในวงนี้แต่เขายังไม่รู้\nไม่สารภาพดื่ม 3 อึก',null,'c'],
+['game',1,1,'ทายราคา','{rand} ทายราคาของชิ้นหนึ่งที่ {me} ใส่อยู่\nห่างเกิน 20% {rand} ดื่ม',null,'c'],
+['truth',2,1,'เจอกันครั้งแรก','{me} บอกว่าเจอ {rand} ครั้งแรกแล้วคิดยังไง\nไม่ตอบดื่ม 2 อึก',null,'c'],
+['rule',1,1,'กฎเงียบ ๆ','{me} ตั้งกฎใหม่แบบไม่ต้องใช้เสียง เช่น ห้ามจับแก้วด้วยมือขวา\nใครฝ่าฝืนดื่ม',null,'c'],
+['truth',9,2,'สเปกละเอียด','{me} อธิบายสเปกตัวเอง 3 ข้อ\nใครในวงตรงเกิน 2 ข้อ ชนแก้วกับ {me}',null,'c'],
+['truth',9,1,'เดตในฝัน','{me} เล่าเดตแรกในฝันว่าไปไหน ทำอะไร\nใครอยากไปด้วยยกแก้วชนกับ {me}',null,'c'],
+['dare',9,1,'ชมรอบวง','{me} ชมทุกคนในวงคนละ 1 คำ แต่ชม {rand} 2 คำ',null,'c'],
+['truth',9,2,'เคมีตรงกัน','{me} บอกว่าในวงนี้คุยกับใครแล้วเคมีตรงที่สุด\nไม่ตอบดื่ม 2 อึก',null,'c'],
+['dare',9,1,'แชร์หูฟัง','{me} แชร์หูฟังข้างหนึ่งกับ {rand} แล้วเปิดเพลงที่อยากให้เขาฟัง 1 ท่อน',null,'c'],
+['truth',9,1,'ข้อความแรก','ถ้าคืนนี้ {me} จะทักใครในวงนี้ จะพิมพ์ว่าอะไร\nไม่ตอบดื่ม 2 อึก',null,'c'],
+['give',1,2,'จิบแล้วส่งต่อ','{me} จิบ 1 ที แล้วชี้ให้ {rand} ดื่มต่อ'],
+['give',1,2,'ชี้สามคน','{me} ชี้ 3 คน ดื่มคนละ 1 อึก'],
+['all',1,2,'สายแว่น','ทุกคนที่ใส่แว่นหรือคอนแทคเลนส์ดื่ม 1 อึก'],
+['all',1,1,'แบตต่ำสุด','ทุกคนเช็กแบตมือถือ\nคนที่แบตน้อยที่สุดดื่ม 2 อึก'],
+['all',1,1,'เกิดเดือนเดียวกัน','ใครเกิดเดือนเดียวกับ {me} ดื่มพร้อมกัน ถ้าไม่มี {me} ดื่มคนเดียว'],
+['all',1,1,'คนโสดดื่ม','ทุกคนที่โสดอยู่ตอนนี้ดื่ม 1 อึก'],
+['all',1,1,'มีแฟนดื่ม','ทุกคนที่มีแฟนอยู่ตอนนี้ดื่ม 1 อึก'],
+['game',1,2,'นับถอยหลัง','{me} ชี้ใครก็ได้ คนโดนชี้ต้องนับ 10 ถึง 1 ให้จบใน 3 วิ\nไม่ทันดื่ม'],
+['game',1,1,'ตบมือ','{rand} วางมือบนโต๊ะ {me} พยายามตบ\nโดนตบ {rand} ดื่ม / ตบพลาด {me} ดื่ม'],
+['game',1,1,'ห้ามพูด','ห้ามทุกคนพูดจนกว่าจะเปิดไพ่ใบถัดไป\nใครพูดดื่ม'],
+['vote',1,2,'แต่งตัวดีสุด','นับ 1-2-3 ชี้คนที่แต่งตัวดีที่สุดคืนนี้\nคนโดนชี้เยอะสุดแจก 3 อึก'],
+['vote',2,1,'โกหกเก่งสุด','นับ 1-2-3 ชี้คนที่น่าจะโกหกเก่งที่สุด\nคนโดนชี้เยอะสุดดื่ม 2 อึก'],
+['dare',1,1,'โพสต์ท่า','{me} โพสต์ท่านายแบบหรือนางแบบ 5 วิ ให้ {rand} ถ่ายรูป\nไม่ทำดื่ม'],
+['dare',2,1,'ส่งสติกเกอร์','{me} ส่งสติกเกอร์หัวใจให้คนที่คุยล่าสุดในแชท\nไม่ส่งดื่ม 2 อึก'],
+['dare',3,1,'เปลี่ยนบิโอ','{rand} ตั้งบิโอโซเชียลให้ {me} 1 ชั่วโมง\nไม่ยอมหมดแก้ว'],
+['dare',3,1,'บอกรักที่บ้าน','{me} ส่งข้อความบอกรักคนในครอบครัว\nไม่ส่งดื่ม 3 อึก'],
+['role',1,1,'เจ้าห้ามพูด','{me} เป็นเจ้าห้ามพูด ชูนิ้วแตะปากเมื่อไหร่ทุกคนต้องเงียบ คนสุดท้ายที่เงียบดื่ม','เจ้าห้ามพูด'],
+['role',1,1,'ตำรวจมือขวา','{me} เป็นตำรวจมือขวา จับได้ว่าใครดื่มด้วยมือขวา คนนั้นดื่มเพิ่ม 1 อึก','ตำรวจมือขวา'],
+['item',1,1,'บัตรข้าม','{me} เก็บบัตรนี้ไว้ ใช้ข้ามคำสั่งไพ่ได้ 1 ครั้ง','บัตรข้าม'],
+['item',1,1,'บัตรยกเลิกกฎ','{me} เก็บบัตรนี้ไว้ ใช้ยกเลิกกฎ 1 ข้อเมื่อไหร่ก็ได้','บัตรยกเลิกกฎ'],
+['item',1,1,'บัตรสลับที่','{me} เก็บบัตรนี้ไว้ ใช้สลับที่นั่งกับใครก็ได้ 1 ครั้ง','บัตรสลับที่'],
+['drink',1,1,'พักน้ำ','{me} ดื่มน้ำเปล่า 1 แก้ว แล้วแจก 2 อึกให้ใครก็ได้'],
+['give',9,1,'แม่สื่อ','{me} จับคู่สองคนในวงที่ดูเหมาะกันที่สุด\nให้ทั้งคู่คล้องแขนดื่มด้วยกัน'],
+['dare',9,1,'ที่รัก','{me} เรียก {rand} ว่า "ที่รัก" จนกว่าจะเปิดไพ่ไปอีก 5 ใบ\nเผลอเรียกชื่อจริงดื่ม'],
 ['mate',1,2,'คู่ชะตา','{me} เลือกคู่ 1 คน\nทุกครั้งที่ {me} ดื่ม คู่ต้องดื่มด้วย จนจบสำรับ'],
 ];
 const CAT=['ยี่ห้อเบียร์','ยี่ห้อรถยนต์','ผลไม้','จังหวัดในไทย','อาหารอีสาน','ขนมไทย','สัตว์สี่ขา','แบรนด์มือถือ','ประเทศในเอเชีย','เพลงลูกทุ่ง','ตัวละครการ์ตูน','ของในเซเว่น','ร้านชาบู/หมูกระทะ','กับแกล้ม','ทีมฟุตบอล','สถานีรถไฟฟ้า'];
 const NH=[[1,'ร้องไห้ตอนดูหนัง'],[1,'ส่งข้อความผิดแชท'],[1,'หลับในห้องเรียนหรือในที่ประชุม'],[1,'บอกว่า "ถึงแล้ว" ทั้งที่ยังไม่ออกจากบ้าน'],[1,'ลืมชื่อคนที่ทักเรา'],[1,'แอบกินของในตู้เย็นของคนอื่น'],[1,'ตื่นสายจนพลาดเรื่องสำคัญ'],
 [2,'แอบส่องไอจีแฟนเก่า'],[2,'เมาจนจำไม่ได้ว่ากลับบ้านยังไง'],[2,'เผลอกดไลก์รูปเก่าตอนแอบส่อง'],[2,'โดนเทหน้างาน'],[2,'แอบชอบคนในวงนี้'],
+[9,'แอบชอบคนในวงนี้'],[9,'แอบส่องไอจีใครสักคนในวงนี้'],[9,'ฝันถึงคนในวงนี้'],[9,'ตกหลุมรักตั้งแต่แรกเห็น'],[9,'เป็นฝ่ายบอกชอบก่อน'],[9,'แอบหึงคนในวงนี้'],[9,'แต่งตัวมาเพื่อให้ใครบางคนในวงนี้เห็น'],[9,'โดนขอไลน์จากคนแปลกหน้า'],
 [3,'ทักแฟนเก่าตอนเมา'],[3,'จูบคนที่เพิ่งเจอวันแรก'],[3,'คุยซ้อนสองคนพร้อมกัน'],[3,'แอบชอบแฟนเพื่อน']];
 const ML=[[1,'ตื่นสายที่สุดพรุ่งนี้'],[1,'เมาก่อนใครในวง'],[1,'ยึดไมค์คาราโอเกะไม่ยอมปล่อย'],[1,'ลืมของไว้ที่ร้าน'],[1,'หลับในวงคนแรก'],[1,'เป็นคนออกเงินแล้วลืมทวง'],
 [2,'ทักแฟนเก่าคืนนี้'],[2,'แต่งงานคนแรกของวง'],[2,'โกหกเก่งที่สุด'],[2,'โดนจับได้ว่าแอบส่องใครสักคน'],
+[9,'จีบเก่งที่สุด'],[9,'เขินง่ายที่สุด'],[9,'หวานที่สุดเวลามีแฟน'],[9,'ขี้หึงที่สุด'],[9,'แอบชอบคนในวงนี้อยู่ตอนนี้'],[9,'ได้ไลน์คนใหม่กลับบ้านคืนนี้'],[9,'บอกชอบก่อนถ้าชอบใครสักคน'],
 [3,'มีคนคุยเยอะที่สุด'],[3,'เคยแอบชอบคนในวงนี้'],[3,'ตื่นมาแล้วจำไม่ได้ว่าเมื่อคืนทำอะไร']];
 const Q=[[2,'เรื่องที่อายที่สุดตอนเมาคืออะไร'],[2,'คนในวงนี้ที่หน้าตาดีที่สุดคือใคร'],[2,'ความลับที่ไม่เคยบอกพ่อแม่ 1 เรื่อง'],[2,'ใครในวงนี้ที่คุณจะไม่ไปเที่ยวด้วยสองต่อสอง'],[2,'โกหกเรื่องอะไรล่าสุด'],
+[9,'ในวงนี้มีใครใกล้เคียงสเปกคุณบ้าง'],[9,'ถ้าต้องจับมือคนในวงหนึ่งคน เลือกใคร'],[9,'ใครในวงนี้ยิ้มน่ารักที่สุด'],[9,'อยากชวนใครในวงไปกินข้าวสองคน'],[9,'ประทับใจอะไรในตัวคนที่นั่งข้าง ๆ'],[9,'ครั้งล่าสุดที่เขินใครคือเมื่อไหร่'],[9,'มุกจีบที่เคยใช้แล้วได้ผลที่สุด'],[9,'ถ้าคืนนี้ต้องให้ไลน์คนในวงหนึ่งคน ให้ใคร'],
 [3,'จูบครั้งล่าสุดเมื่อไหร่ กับใคร'],[3,'ถ้าต้องเดตกับคนในวงหนึ่งคน เลือกใคร'],[3,'เรื่องที่เสียดายที่สุดในความรัก'],[3,'แชทไหนในมือถือที่ไม่อยากให้ใครเห็นที่สุด']];
+const WYR=[[1,'ไปทะเล หรือไปภูเขา'],[1,'หมูกระทะทุกวัน หรือชาบูทุกวัน'],[1,'ย้อนเวลาได้ หรือเห็นอนาคตได้'],[1,'รวยแต่เหงา หรือจนแต่มีเพื่อนเยอะ'],[2,'แฟนหน้าตาดีแต่น่าเบื่อ หรือธรรมดาแต่ตลก'],[2,'อ่านใจคนได้ หรือหายตัวได้'],[3,'ให้แฟนเก่าอ่านแชททั้งหมด หรือให้พ่อแม่อ่าน'],[9,'เดตกินข้าวเงียบ ๆ หรือไปคอนเสิร์ตด้วยกัน'],[9,'เป็นฝ่ายจีบ หรือถูกจีบ'],[9,'คนที่ทักทุกวัน หรือคนที่ทักน้อยแต่จริงใจ']];
+const NOPUB=new Set(['หมวดคำ','ห้ามพูดเจ็ด','ไปตลาด','คำคล้องจอง','ร้องเพลง','หางเสียงจ้า','เสียงหวาน','กระซิบ']);
+const NOCHILL=new Set(['ร้องเพลง','น้ำตก']);
+const RULES_F=['ต้องเรียกทุกคนว่า "ที่รัก"','ดื่มต้องสบตาคนตรงข้าม','ห้ามเรียกชื่อ ให้เรียก "คนน่ารัก" แทน','ก่อนดื่มต้องชมคนข้าง ๆ 1 คำ'];
 const RULES=['ห้ามพูดคำหยาบ','ห้ามชี้นิ้ว','ห้ามเรียกชื่อใคร','ดื่มได้แค่มือซ้าย','ต้องพูด "ขอบคุณครับ/ค่ะ" ก่อนดื่ม','ห้ามพูดคำว่า "ไม่"'];
 
 const KEY='pg-cards-v1';
@@ -239,13 +355,27 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.set
 /* ---------- setup ---------- */
 function drawSetup(){
   document.querySelectorAll('#lvl button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.l===setup.level));
+  document.querySelectorAll('#ven button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===(setup.venue||'home')));
   $('#resume').classList.toggle('hide',!(S&&S.deck&&S.idx<S.deck.length));
 }
+$('#ven').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setup.venue=b.dataset.v;save();drawSetup()});
 $('#lvl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setup.level=+b.dataset.l;save();drawSetup()});
 
-function buildDeck(level){
+function buildDeck(level,venue){
+  venue=venue||'home';
   const bag=[];
-  POOL.forEach((c,i)=>{if(c[1]<=level){let w=c[2]+(level===3&&c[1]===3?1:0);for(let k=0;k<w;k++)bag.push(i)}});
+  const BASE=['drink','give','all','game','rule','item'];
+  POOL.forEach((c,i)=>{
+    const v=c[6];
+    if(venue==='pub'&&(v==='c'||NOPUB.has(c[3])))return;
+    if(venue==='chill'&&(v==='p'||NOCHILL.has(c[3])))return;
+    if(venue==='home'&&v==='p')return;
+    let w=0;
+    if(level===4)w=c[1]===9?c[2]+1:(c[1]===1&&BASE.includes(c[0])?1:0);
+    else if(c[1]<=level)w=c[2]+(level===3&&c[1]===3?1:0);
+    if(w&&v&&v[0]===venue[0])w++;
+    for(let k=0;k<w;k++)bag.push(i);
+  });
   const out=[];
   while(out.length<48)out.push(...shuffle(bag.slice()));
   out.length=48;
@@ -253,7 +383,7 @@ function buildDeck(level){
   return shuffle(out);
 }
 $('#start').addEventListener('click',()=>{
-  S={players:[],level:setup.level,deck:buildDeck(setup.level),idx:0,t:0,kings:0,cur:null,rules:[],roles:{},items:[],mates:[],uid:0};
+  S={players:[],level:setup.level,venue:setup.venue||'home',deck:buildDeck(setup.level,setup.venue),idx:0,t:0,kings:0,cur:null,rules:[],roles:{},items:[],mates:[],uid:0};
   hist=[];save();show('game');
 });
 $('#resume').addEventListener('click',()=>{hist=[];show('game')});
@@ -272,7 +402,7 @@ function fill(text,me){
   const n=S.players.length,lv=S.level;
   const others=named()?S.players.filter(p=>p!==me):[];
   const who=v=>`<b>${esc(v)}</b>`;
-  const lst=a=>{const e=a.filter(x=>x[0]<=lv);return (e.length?pick(e):a[0])[1]};
+  const lst=a=>{const e=a.filter(x=>lv===4?x[0]===9:x[0]<=lv);return (e.length?pick(e):a[0])[1]};
   const lazy=(t,k,f)=>t.includes(k)?t.replaceAll(k,f()):t;
   let t=esc(text);
   t=lazy(t,'{me}',()=>who(named()?me:'คุณ'));
@@ -282,11 +412,12 @@ function fill(text,me){
   t=lazy(t,'{cat}',()=>`<em>${esc(pick(CAT))}</em>`);
   t=lazy(t,'{nh}',()=>`<em>${esc(lst(NH))}</em>`);
   t=lazy(t,'{ml}',()=>`<em>${esc(lst(ML))}</em>`);
+  t=lazy(t,'{wyr}',()=>`<em>${esc(lst(WYR))}</em>`);
   t=lazy(t,'{q}',()=>`<em>${esc(lst(Q))}</em>`);
   return t;
 }
 function draw(){
-  if(S.idx>=S.deck.length){S.deck=buildDeck(S.level);S.idx=0;S.kings=0;S.cur=null;save();render(false);return}
+  if(S.idx>=S.deck.length){S.deck=buildDeck(S.level,S.venue);S.idx=0;S.kings=0;S.cur=null;save();render(false);return}
   hist.push(JSON.stringify(S));if(hist.length>40)hist.shift();
   const me=named()?nm(S.t):`คนจั่วใบที่ ${S.idx+1}`;
   const ref=S.deck[S.idx++];
@@ -298,7 +429,7 @@ function draw(){
       :{k:'king',ti:'แก้วราชาใบสุดท้าย!',tx:fill('{me} ดื่มแก้วกลางให้หมด!',me)};
   }else{
     const p=POOL[ref];
-    c={k:p[0],ti:p[3],tx:fill(p[4],me),x:p[5]};
+    c={k:p[0],ti:p[3],tx:fill(p[4],me),x:p[5],love:p[1]===9};
     if(c.k==='role')S.roles[c.x]=me;
     if(c.k==='item')S.items.push({id:++S.uid,o:me,n:c.x});
     if(c.k==='rule'||c.k==='mate')c.open=true;
@@ -313,9 +444,9 @@ function cupSVG(){
   return `<svg viewBox="0 0 34 40" aria-hidden="true"><defs><clipPath id="cc"><path d="M5 4h24l-3 32H8z"/></clipPath></defs><rect x="0" y="${36-h}" width="34" height="${h}" fill="#ffd23f" clip-path="url(#cc)"/><path d="M5 4h24l-3 32H8z" fill="none" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/></svg><span>แก้วราชา<br>${Math.min(S.kings,4)}/4</span>`;
 }
 function cardHTML(c){
-  const s=SUIT[c.k];
+  const s=c.love?'love':SUIT[c.k];
   let ex='';
-  if(c.open&&c.k==='rule')ex=`<div class="extra"><form class="row" id="rulef"><input id="rulein" maxlength="60" placeholder="พิมพ์กฎใหม่" aria-label="กฎใหม่"><button>ใช้กฎนี้</button></form><div class="sugg">${RULES.map(r=>`<button type="button" data-r="${esc(r)}">${esc(r)}</button>`).join('')}</div></div>`;
+  if(c.open&&c.k==='rule')ex=`<div class="extra"><form class="row" id="rulef"><input id="rulein" maxlength="60" placeholder="พิมพ์กฎใหม่" aria-label="กฎใหม่"><button>ใช้กฎนี้</button></form><div class="sugg">${(S.level===4?RULES_F:RULES).map(r=>`<button type="button" data-r="${esc(r)}">${esc(r)}</button>`).join('')}</div></div>`;
   if(c.open&&c.k==='mate'){
     const others=S.players.filter(p=>p!==c.me);
     ex=others.length?`<div class="sugg">${others.map(p=>`<button type="button" data-m="${esc(p)}">${esc(p)}</button>`).join('')}</div>`:`<div class="sugg"><button type="button" data-m="คู่ที่เลือก">เลือกคู่แล้ว</button></div>`;
@@ -345,7 +476,7 @@ function renderFx(){
   if(S.items.length)h+=`<div class="lab">การ์ดที่เก็บไว้</div><ul>${S.items.map(it=>`<li><span>${esc(it.o)}: ${esc(it.n)}</span><button data-use="${it.id}">ใช้</button></li>`).join('')}</ul>`;
   if(S.mates.length)h+=`<div class="lab">คู่ชะตา (ดื่มด้วยกัน)</div><ul>${S.mates.map(m=>`<li><span>${esc(m[0])} กับ ${esc(m[1])}</span></li>`).join('')}</ul>`;
   if(!roles.length&&!S.rules.length&&!S.items.length&&!S.mates.length)h+='<p class="tip">ยังไม่มีกฎหรือการ์ดพิเศษ ไพ่สีดำจะมาเพิ่มตรงนี้</p>';
-  h+=`<p class="tip">ระดับ: ${['','สุภาพ','กลาง ๆ','แรง'][S.level]} · ดื่มน้ำเปล่าแทนได้เสมอ</p>`;
+  h+=`<p class="tip">ระดับ: ${['','สุภาพ','กลาง ๆ','แรง','โหมดจีบ'][S.level]} · ${({home:'บ้าน',chill:'ร้านนั่งชิว',pub:'ผับ'})[S.venue||'home']} · ดื่มน้ำเปล่าแทนได้เสมอ</p>`;
   $('#fx').innerHTML=h;
 }
 function closeCard(note){S.cur.open=false;S.cur.note=note;save();render(false)}
