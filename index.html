@@ -62,6 +62,7 @@ button:active{transform:translateY(1px)}
 .cup{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mute);line-height:1.2}
 .cup svg{width:34px;height:40px}
 .play{display:grid;gap:14px;padding:0 16px 24px;align-content:start}
+#stage{touch-action:pan-y}
 @media(min-width:900px){.play{grid-template-columns:minmax(0,1fr) 340px;align-items:start}#fx{margin-top:44px}}
 .stagewrap{display:grid;justify-items:center;gap:12px}
 .turn{font-size:18px;color:var(--mute);text-align:center;min-height:28px}
@@ -71,9 +72,53 @@ button:active{transform:translateY(1px)}
 .stage::after{transform:translate(-4px,4px) rotate(-2.5deg)}
 .stage.empty::before,.stage.empty::after{display:none}
 .card{position:absolute;inset:0;z-index:1;border-radius:22px;background:var(--card);color:var(--cink);box-shadow:0 12px 30px rgba(0,0,0,.45);display:grid;grid-template-rows:auto 1fr auto;padding:14px;cursor:pointer;--s:var(--red)}
-.card.in{animation:deal .35s cubic-bezier(.2,.8,.3,1.2)}
-@keyframes deal{from{transform:translateY(40px) rotate(-8deg) scale(.88);opacity:0}}
-@media(prefers-reduced-motion:reduce){.card.in{animation:none}}
+.stage{perspective:1000px}
+.card.in{animation:flip .55s cubic-bezier(.2,.9,.3,1.15)}
+@keyframes flip{0%{transform:translate(-30px,30px) rotateY(-95deg) scale(.9);opacity:.2}55%{transform:rotateY(12deg) scale(1.02);opacity:1}100%{transform:none}}
+.card.out{z-index:2;pointer-events:none;animation:fly .42s cubic-bezier(.5,0,.8,.4) forwards}
+@keyframes fly{to{transform:translate(calc(var(--d,1)*120vw),-20vh) rotate(calc(var(--d,1)*35deg));opacity:0}}
+.card.drag{transition:none}
+.card.snap{transition:transform .25s cubic-bezier(.3,1.4,.5,1)}
+.card.in .cbody>*{animation:rise .5s .18s both}
+.card.in .cbody>*:nth-child(2){animation-delay:.26s}.card.in .cbody>*:nth-child(n+3){animation-delay:.34s}
+@keyframes rise{from{transform:translateY(10px);opacity:0}}
+.card.s-spec.king{background:linear-gradient(160deg,#fffdf3,#fff3c4);box-shadow:0 0 0 3px #ffd23f,0 12px 40px rgba(255,210,63,.45)}
+.card.king::after{content:"";position:absolute;inset:0;border-radius:22px;pointer-events:none;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.75) 45%,transparent 60%);background-size:250% 100%;animation:shine 1.6s .4s ease-out}
+@keyframes shine{from{background-position:120% 0}to{background-position:-60% 0}}
+.back .mark{animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-6px) scale(1.03)}}
+#left.bump{animation:bump .35s}
+@keyframes bump{40%{transform:scale(1.35);color:var(--acc)}}
+.ctl .big{position:relative;overflow:hidden;box-shadow:0 6px 0 #c99a00,0 10px 20px rgba(0,0,0,.3);transition:transform .08s,box-shadow .08s}
+.ctl .big:active{transform:translateY(5px);box-shadow:0 1px 0 #c99a00,0 4px 10px rgba(0,0,0,.3)}
+.ctl .big::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);animation:gleam 3.5s 1s infinite}
+@keyframes gleam{0%,70%{left:-60%}100%{left:130%}}
+.go{box-shadow:0 6px 0 #c99a00,0 10px 22px rgba(0,0,0,.3);transition:transform .08s,box-shadow .08s}
+.go:active{transform:translateY(5px);box-shadow:0 1px 0 #c99a00}
+.cup rect.liq{transform-box:fill-box;transform-origin:50% 100%;transition:transform .9s cubic-bezier(.3,1.5,.5,1)}
+.cup .wave{animation:wave 2s linear infinite}
+@keyframes wave{to{transform:translateX(-17px)}}
+.cup.pour svg{animation:pour .6s}
+@keyframes pour{30%{transform:rotate(-14deg) scale(1.15)}}
+#fx li.new{animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+.shake{animation:shake .5s}
+@keyframes shake{20%,60%{transform:translateX(-8px) rotate(-1deg)}40%,80%{transform:translateX(8px) rotate(1deg)}}
+.conf{position:fixed;top:-12px;width:10px;height:14px;border-radius:2px;z-index:20;pointer-events:none;animation:fall var(--t) cubic-bezier(.2,.6,.4,1) forwards}
+@keyframes fall{to{transform:translate(var(--x),105vh) rotate(var(--r))}}
+.poster svg>g>g{animation:fan 4s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+.poster svg>g>g:nth-child(2){animation-delay:.3s}.poster svg>g>g:nth-child(3){animation-delay:.6s}.poster svg>g>g:nth-child(4){animation-delay:.9s}
+@keyframes fan{50%{translate:0 -6px}}
+.poster h1{text-shadow:0 0 24px rgba(255,210,63,.45);animation:glow 3s ease-in-out infinite}
+@keyframes glow{50%{text-shadow:0 0 38px rgba(255,210,63,.75)}}
+body::before{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;opacity:.55;
+background:radial-gradient(circle at 15% 25%,rgba(255,120,160,.35) 0 6%,transparent 14%),radial-gradient(circle at 85% 15%,rgba(255,210,63,.3) 0 5%,transparent 12%),radial-gradient(circle at 70% 80%,rgba(120,140,255,.28) 0 7%,transparent 15%),radial-gradient(circle at 25% 85%,rgba(255,170,60,.25) 0 5%,transparent 12%);
+animation:drift 18s ease-in-out infinite alternate;filter:blur(8px)}
+@keyframes drift{to{transform:translate(4%,-5%) scale(1.08)}}
+.panel{animation:rise .5s both}.panel:nth-of-type(2){animation-delay:.05s}.panel:nth-of-type(3){animation-delay:.1s}.panel:nth-of-type(4){animation-delay:.15s}.panel:nth-of-type(5){animation-delay:.2s}
+.seg button,.flt button{transition:background .2s,transform .15s,color .2s}
+.seg button[aria-pressed=true]{transform:scale(1.03);box-shadow:0 4px 14px rgba(255,210,63,.35)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .card.back{background:repeating-linear-gradient(45deg,transparent 0 14px,rgba(255,255,255,.13) 14px 16px),var(--red);border:10px solid #fff;display:grid;place-items:center;grid-template-rows:1fr}
 .back .mark{background:#fff;color:var(--red);border-radius:16px;padding:16px 18px;text-align:center}
 .back .mark b{display:block;font:600 26px Mitr,sans-serif}
@@ -620,9 +665,14 @@ function draw(){
   if(named())S.t=(S.t+1)%S.players.length;
   save();render(true);
 }
-function cupSVG(){
-  const f=S.kings>=4?0:S.kings/3;const h=26*f;
-  return `<svg viewBox="0 0 34 40" aria-hidden="true"><defs><clipPath id="cc"><path d="M5 4h24l-3 32H8z"/></clipPath></defs><rect x="0" y="${36-h}" width="34" height="${h}" fill="#ffd23f" clip-path="url(#cc)"/><path d="M5 4h24l-3 32H8z" fill="none" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/></svg><span>แก้วราชา<br>${Math.min(S.kings,4)}/4</span>`;
+function updCup(){
+  const el=$('#cup');
+  if(!el.querySelector('svg'))el.innerHTML=`<svg viewBox="0 0 34 40" aria-hidden="true"><defs><clipPath id="cc"><path d="M5 4h24l-3 32H8z"/></clipPath></defs><g clip-path="url(#cc)"><rect class="liq" x="0" y="10" width="34" height="26" fill="#ffd23f"/><path class="wave" d="M0 10q4.25 -3 8.5 0t8.5 0t8.5 0t8.5 0t8.5 0t8.5 0v3H0z" fill="#fff6c7" opacity=".8"/></g><path d="M5 4h24l-3 32H8z" fill="none" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/></svg><span></span>`;
+  const f=S.kings>=4?0:S.kings/3;
+  el.querySelector('.liq').style.transform=`scaleY(${f})`;
+  const w=el.querySelector('.wave');w.style.opacity=f?.8:0;w.setAttribute('transform',`translate(0 ${26*(1-f)})`);
+  el.querySelector('span').innerHTML=`แก้วราชา<br>${Math.min(S.kings,4)}/4`;
+  if(el.dataset.k!==String(S.kings)){if(el.dataset.k!==undefined){el.classList.remove('pour');void el.offsetWidth;el.classList.add('pour')}el.dataset.k=S.kings}
 }
 function cardHTML(c){
   const s=SUIT[c.k];
@@ -633,21 +683,39 @@ function cardHTML(c){
     ex=others.length?`<div class="sugg">${others.map(p=>`<button type="button" data-m="${esc(p)}">${esc(p)}</button>`).join('')}</div>`:`<div class="sugg"><button type="button" data-m="คู่ที่เลือก">เลือกคู่แล้ว</button></div>`;
   }
   if(c.note)ex=`<div class="done">${esc(c.note)}</div>`;
-  return `<div class="card s-${s}"><div class="corner">${ICON[s]}<span>${LABEL[c.k]}</span></div>
+  return `<div class="card s-${s}${c.k==='king'?' king':''}"><div class="corner">${ICON[s]}<span>${LABEL[c.k]}</span></div>
   <div class="cbody"><h2>${esc(c.ti)}</h2><p>${c.tx}</p>${ex}${c.tie?'<div class="who">ถ้าเสมอกัน ให้เป่ายิ้งฉุบ</div>':''}${named()?`<div class="who">จั่วโดย ${esc(c.me)}</div>`:''}</div>
   <div class="corner br">${ICON[s]}<span>${LABEL[c.k]}</span></div></div>`;
 }
 function render(anim){
   const left=S.deck.length-S.idx;
-  $('#left').textContent=left;
-  $('#cup').innerHTML=cupSVG();
-  $('#stage').classList.toggle('empty',left===0);
-  $('#stage').innerHTML=S.cur?cardHTML(S.cur):`<div class="card back"><div class="mark"><b>ไพ่วงเหล้า</b><span>แตะเพื่อจั่วใบแรก</span></div></div>`;
-  if(anim)$('#stage .card').classList.add('in');
+  const le=$('#left');
+  if(le.textContent!==String(left)){le.textContent=left;le.classList.remove('bump');void le.offsetWidth;le.classList.add('bump')}
+  updCup();
+  const st=$('#stage');
+  st.classList.toggle('empty',left===0);
+  const old=st.querySelector('.card');
+  st.innerHTML=S.cur?cardHTML(S.cur):`<div class="card back"><div class="mark"><b>ไพ่วงเหล้า</b><span>แตะหรือปัดเพื่อจั่วใบแรก</span></div></div>`;
+  if(anim){
+    st.querySelector('.card').classList.add('in');
+    if(old&&!REDUCED){old.classList.remove('in','drag','snap');old.classList.add('out');old.style.setProperty('--d',outDir);st.appendChild(old);setTimeout(()=>old.remove(),450)}
+    outDir=1;
+    if(S.cur&&S.cur.k==='king'&&S.kings>=4){confetti();const g=$('#game');g.classList.remove('shake');void g.offsetWidth;g.classList.add('shake')}
+    try{navigator.vibrate&&navigator.vibrate(S.cur&&S.cur.k==='king'?[20,40,20]:12)}catch(e){}
+  }
   $('#turn').innerHTML=left===0?'ไพ่หมดสำรับแล้ว!':named()?`ตาของ <b>${esc(nm(S.t))}</b>`:`ตาคนถัดไป เปิดใบที่ ${S.idx+1}`;
   $('#draw').textContent=left===0?'สับไพ่ใหม่':'จั่วไพ่';
   $('#undo').disabled=!hist.length;
   renderFx();
+}
+let prevFx=null,outDir=1,swiped=false;
+const REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function confetti(){
+  if(REDUCED)return;
+  const C=['#ffd23f','#ff6fa5','#1d4ed8','#e85d04','#fff'];
+  for(let i=0;i<60;i++){const d=document.createElement('i');d.className='conf';
+    d.style.cssText=`left:${Math.random()*100}vw;background:${C[i%5]};--x:${(Math.random()-.5)*40}vw;--r:${Math.random()*900-450}deg;--t:${1.6+Math.random()*1.4}s;animation-delay:${Math.random()*.3}s`;
+    document.body.appendChild(d);setTimeout(()=>d.remove(),3500)}
 }
 function renderFx(){
   let h='<h3>ในวงตอนนี้</h3>';
@@ -659,12 +727,31 @@ function renderFx(){
   if(!roles.length&&!S.rules.length&&!S.items.length&&!S.mates.length)h+='<p class="tip">ยังไม่มีกฎหรือการ์ดพิเศษ ไพ่สีดำจะมาเพิ่มตรงนี้</p>';
   h+=`<p class="tip">ระดับ: ${['','สุภาพ','กลาง ๆ','แรง','ปาร์ตี้'][S.level]}${S.groups==='multi'?' · หลายกลุ่ม':''} · ${({home:'บ้าน',chill:'ร้านนั่งชิว',pub:'ผับ'})[S.venue||'home']} · ดื่มน้ำเปล่าแทนได้เสมอ</p>`;
   $('#fx').innerHTML=h;
+  const now=[...document.querySelectorAll('#fx li span')].map(x=>x.textContent);
+  document.querySelectorAll('#fx li').forEach((li,i)=>{if(prevFx&&!prevFx.includes(now[i]))li.classList.add('new')});
+  prevFx=now;
 }
 function closeCard(note){S.cur.open=false;S.cur.note=note;save();render(false)}
 
 $('#draw').addEventListener('click',draw);
 $('#undo').addEventListener('click',()=>{if(!hist.length)return;S=JSON.parse(hist.pop());save();render(true)});
+{
+  let sx=0,sy=0,dx=0,on=false,card=null;
+  const st=$('#stage');
+  st.addEventListener('pointerdown',e=>{
+    if(e.target.closest('input,button,form,select,textarea')||(S.cur&&S.cur.open))return;
+    card=st.querySelector('.card:not(.out)');if(!card)return;
+    on=true;sx=e.clientX;sy=e.clientY;dx=0;card.classList.remove('snap','in');card.classList.add('drag');
+  });
+  addEventListener('pointermove',e=>{if(!on)return;dx=e.clientX-sx;const dy=e.clientY-sy;
+    if(Math.abs(dx)>6)card.style.transform=`translate(${dx}px,${dy*.2}px) rotate(${dx/14}deg)`});
+  const end=()=>{if(!on)return;on=false;card.classList.remove('drag');
+    if(Math.abs(dx)>90){swiped=true;outDir=dx>0?1:-1;draw();setTimeout(()=>swiped=false,50)}
+    else{card.classList.add('snap');card.style.transform='';if(Math.abs(dx)>6){swiped=true;setTimeout(()=>swiped=false,50)}}};
+  addEventListener('pointerup',end);addEventListener('pointercancel',end);
+}
 $('#stage').addEventListener('click',e=>{
+  if(swiped)return;
   const r=e.target.closest('[data-r]'),m=e.target.closest('[data-m]');
   if(r){S.rules.push(r.dataset.r);closeCard('เพิ่มกฎแล้ว: '+r.dataset.r);return}
   if(m){S.mates.push([S.cur.me,m.dataset.m]);closeCard('จับคู่กับ '+m.dataset.m+' แล้ว');return}
