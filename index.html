@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ไพ่วงเหล้า</title>
-<meta name="claude:search" content="เกมไพ่สำหรับเล่นในวงเหล้า เปิดบนมือถือเครื่องเดียวแล้วผลัดกันจั่ว ไพ่แต่ละใบสั่งให้ดื่ม แจก เล่นมินิเกม ตั้งกฎ หรือรับบทบาทพิเศษ มีแก้วราชาที่ใบที่สี่ต้องดื่มหมด เป็นเกมแนวไพ่ดื่มบนโต๊ะสีแดงเข้ม ปรับระดับความแรงได้สามระดับ มีโหมดจีบสำหรับวงชายหญิงที่แซวกันให้เขิน และเลือกสถานที่ได้ทั้งบ้าน ร้านนั่งชิว หรือผับเสียงดัง">
+<meta name="claude:search" content="เกมไพ่สำหรับเล่นในวงเหล้า เปิดบนมือถือเครื่องเดียวแล้วผลัดกันจั่ว ไพ่แต่ละใบสั่งให้ดื่ม แจก เล่นมินิเกม ตั้งกฎ หรือรับบทบาทพิเศษ มีแก้วราชาที่ใบที่สี่ต้องดื่มหมด เป็นเกมแนวไพ่ดื่มบนโต๊ะสีแดงเข้ม ปรับระดับความแรงได้สามระดับ มีโหมดจีบสำหรับวงชายหญิงที่แซวกันให้เขิน เลือกสถานที่ได้ทั้งบ้าน ร้านนั่งชิว หรือผับเสียงดัง และมีโหมดหลายกลุ่มที่ช่วยให้คนต่างแก๊งได้เล่นด้วยกัน">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Mitr:wght@500;600&family=IBM+Plex+Sans+Thai:wght@400;600&display=swap" rel="stylesheet">
@@ -36,6 +36,10 @@ button:active{transform:translateY(1px)}
 .chip button{background:none;color:var(--red);min-height:36px;min-width:36px;padding:0;font-size:20px;line-height:1}
 .note{color:var(--mute);font-size:14px;margin:8px 0 0}
 .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.seg2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tog{width:100%;margin-top:10px;text-align:left;font-size:15px}
+.tog::before{content:'';display:inline-block;width:18px;height:18px;border-radius:5px;border:2px solid currentColor;margin-right:10px;vertical-align:-3px}
+.tog[aria-pressed=true]::before{background:var(--acc);border-color:var(--acc);box-shadow:inset 0 0 0 3px var(--bg2)}
 .seg button.wide{grid-column:1/-1}
 .seg button.love{grid-column:1/-1;background:rgba(255,120,170,.22)}
 .seg button.love[aria-pressed=true]{background:#ff6fa5;color:#3b0019}
@@ -175,8 +179,25 @@ dialog button.warn{background:var(--red);color:#fff}
     </div>
   </div>
 
+  <div class="panel">
+    <h3>วงนี้</h3>
+    <div class="seg seg2" id="grp">
+      <button data-g="normal">ปกติ<small>สุ่มคนจากที่นั่ง</small></button>
+      <button data-g="multi">หลายกลุ่ม<small>มากันหลายแก๊ง ไพ่ช่วยให้ปนกัน</small></button>
+    </div>
+    <button class="tog" id="opening">ไพ่ใบแรกให้นั่งสลับกลุ่ม</button>
+  </div>
+
+  <div class="panel" id="touchp">
+    <h3>โหมดจีบ: แตะตัว</h3>
+    <div class="seg seg2" id="tch">
+      <button data-t="low">น้อย<small>จับมือ คล้องแขน ป้อนกับแกล้ม</small></button>
+      <button data-t="high">เยอะ<small>เพิ่มกอด ซบไหล่ นั่งตัก หอมแก้ม</small></button>
+    </div>
+  </div>
+
   <button class="go" id="start">สับไพ่ เริ่มเลย</button>
-  <button class="ghost hide" id="resume">เล่นต่อจากเกมเดิม</button>
+  <button class="ghost hide" id="resume">เล่นต่อจากเกมเดิม (ไพ่ที่เหลือใช้ค่าที่ตั้งใหม่)</button>
   <button class="linkbtn" id="openEdit">ดู / แก้การ์ดทั้งหมด</button>
   <p class="note" style="text-align:center">ทุกคำสั่งให้ดื่ม จะดื่มน้ำเปล่าแทนก็ได้ และคำท้าข้อไหนไม่โอเคก็ดื่มข้ามได้เสมอ</p>
 </section>
@@ -383,6 +404,16 @@ const POOL=[
 ['dare',9,1,'รูปคู่','{me} กับ {rand} ถ่ายรูปคู่ 3 รูป ให้วงเลือกรูปที่ดีที่สุด\nแล้วส่งรูปนั้นให้กัน'],
 ['game',9,2,'ใจตรงกัน','{me} กับ {rand} นับ 3 แล้วตอบพร้อมกัน: {wyr}\nตรงกันชนแก้ว / ไม่ตรงดื่มคนละอึก'],
 ['truth',9,1,'ถามกลับ','{me} ถาม {rand} 1 คำถามอะไรก็ได้ แล้ว {rand} ถามกลับ 1 ข้อ\nใครไม่ตอบดื่ม 2 อึก',null,'c'],
+['dare',9,1,'ซบไหล่','{me} ซบไหล่ {rand} จนกว่าจะเปิดไพ่ไปอีก 2 ใบ\nไม่กล้าดื่ม 2 อึก'],
+['dare',9,1,'กอดจากข้างหลัง','{me} กอด {rand} จากข้างหลัง 10 วิ\nไม่กล้าดื่ม 2 อึก'],
+['dare',9,1,'ประสานนิ้ว','{me} กับ {rand} จับมือแบบประสานนิ้ว จนกว่าจะเปิดไพ่ไปอีก 3 ใบ\nปล่อยก่อนดื่มทั้งคู่'],
+['dare',9,1,'หอมแก้ม','{me} หอมแก้ม {rand}\nไม่กล้าดื่ม 3 อึก'],
+['dare',9,1,'ส่งขนมด้วยปาก','{me} คาบขนมหรือกับแกล้มชิ้นยาว ๆ ให้ {rand} กัดอีกฝั่ง\nไม่กล้าดื่มทั้งคู่'],
+['dare',9,2,'สั่งได้ 1 อย่าง','{x} สั่งให้ {me} ทำอะไรก็ได้ 1 อย่าง\nไม่ทำดื่ม 2 อึก'],
+['truth',9,1,'ถามมาตอบไป','{x} ถาม {me} 1 คำถามอะไรก็ได้\nไม่ตอบดื่ม 2 อึก'],
+['dare',9,1,'ป้อนกลับ','{x} ป้อนกับแกล้มให้ {me} 1 คำ\nไม่ป้อนดื่ม 2 อึก'],
+['all',1,2,'ย้ายบ้าน','{me} สลับที่กับ <คนที่ไม่ได้มาด้วยกันที่นั่งไกลคุณที่สุด>\nนั่งที่ใหม่จนจบสำรับ'],
+['all',1,1,'เก้าอี้ดนตรี','ทุกคนลุกขึ้น แล้วนั่งใหม่ให้ข้างตัวไม่ใช่คนที่มาด้วยกัน\nคนสุดท้ายที่ได้นั่งดื่ม'],
 ['mate',1,2,'คู่ชะตา','{me} กับ {rand} เป็นคู่ชะตา\nทุกครั้งที่ {me} ดื่ม {rand} ต้องดื่มด้วย จนจบสำรับ'],
 ];
 const CAT=['ยี่ห้อเบียร์','ยี่ห้อรถยนต์','ผลไม้','จังหวัดในไทย','อาหารอีสาน','ขนมไทย','สัตว์สี่ขา','แบรนด์มือถือ','ประเทศในเอเชีย','เพลงลูกทุ่ง','ตัวละครการ์ตูน','ของในเซเว่น','ร้านชาบู/หมูกระทะ','กับแกล้ม','ทีมฟุตบอล','สถานีรถไฟฟ้า'];
@@ -399,6 +430,9 @@ const Q=[[2,'เรื่องที่อายที่สุดตอนเ�
 [3,'จูบครั้งล่าสุดเมื่อไหร่ กับใคร'],[3,'ถ้าต้องเดตกับคนในวงหนึ่งคน เลือกใคร'],[3,'เรื่องที่เสียดายที่สุดในความรัก'],[3,'แชทไหนในมือถือที่ไม่อยากให้ใครเห็นที่สุด']];
 const WYR=[[1,'ไปทะเล หรือไปภูเขา'],[1,'หมูกระทะทุกวัน หรือชาบูทุกวัน'],[1,'ย้อนเวลาได้ หรือเห็นอนาคตได้'],[1,'รวยแต่เหงา หรือจนแต่มีเพื่อนเยอะ'],[2,'แฟนหน้าตาดีแต่น่าเบื่อ หรือธรรมดาแต่ตลก'],[2,'อ่านใจคนได้ หรือหายตัวได้'],[3,'ให้แฟนเก่าอ่านแชททั้งหมด หรือให้พ่อแม่อ่าน'],[9,'เดตกินข้าวเงียบ ๆ หรือไปคอนเสิร์ตด้วยกัน'],[9,'เป็นฝ่ายจีบ หรือถูกจีบ'],[9,'คนที่ทักทุกวัน หรือคนที่ทักน้อยแต่จริงใจ']];
 const NOPUB=new Set(['หมวดคำ','ห้ามพูดเจ็ด','ไปตลาด','คำคล้องจอง','ร้องเพลง','หางเสียงจ้า','เสียงหวาน','กระซิบ']);
+const HEAVY=new Set(['กอด 5 วิ','นั่งตัก','นั่งชิด','เต้นใกล้ ๆ','พูดข้างหู','กระซิบ','ซบไหล่','กอดจากข้างหลัง','ประสานนิ้ว','หอมแก้ม','ส่งขนมด้วยปาก']);
+const GROUPONLY=new Set(['สั่งได้ 1 อย่าง','ถามมาตอบไป','ป้อนกลับ','ย้ายบ้าน','เก้าอี้ดนตรี']);
+const DESC=['นั่งใกล้คุณที่สุด','นั่งไกลคุณที่สุด','ใส่เสื้อสีเข้มที่สุด','ใส่เสื้อสีสว่างที่สุด','แก้วเหลือน้อยที่สุด','แบตมือถือน้อยที่สุด','มาถึงร้านทีหลังสุด','เกิดเดือนใกล้คุณที่สุด','เพิ่งเล่นมือถือล่าสุด'];
 const NOCHILL=new Set(['ร้องเพลง','น้ำตก']);
 const RULES_F=['ต้องเรียกทุกคนว่า "ที่รัก"','ดื่มต้องสบตาคนตรงข้าม','ห้ามเรียกชื่อ ให้เรียก "คนน่ารัก" แทน','ก่อนดื่มต้องชมคนข้าง ๆ 1 คำ'];
 const RULES=['ห้ามพูดคำหยาบ','ห้ามชี้นิ้ว','ห้ามเรียกชื่อใคร','ดื่มได้แค่มือซ้าย','ต้องพูด "ขอบคุณครับ/ค่ะ" ก่อนดื่ม','ห้ามพูดคำว่า "ไม่"'];
@@ -429,20 +463,30 @@ function drawSetup(){
   document.querySelectorAll('#lvl button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.l===setup.level));
   document.querySelectorAll('#ven button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===(setup.venue||'home')));
   $('#resume').classList.toggle('hide',!(S&&S.deck&&S.idx<S.deck.length));
+  document.querySelectorAll('#grp button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===(setup.groups||'normal')));
+  document.querySelectorAll('#tch button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===(setup.touch||'low')));
+  $('#opening').classList.toggle('hide',setup.groups!=='multi');
+  $('#opening').setAttribute('aria-pressed',setup.opening!==false);
+  $('#touchp').classList.toggle('hide',setup.level!==4);
 }
+$('#grp').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setup.groups=b.dataset.g;save();drawSetup()});
+$('#tch').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setup.touch=b.dataset.t;save();drawSetup()});
+$('#opening').addEventListener('click',()=>{setup.opening=setup.opening===false;save();drawSetup()});
 $('#ven').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setup.venue=b.dataset.v;save();drawSetup()});
 $('#lvl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setup.level=+b.dataset.l;save();drawSetup()});
 
-function buildDeck(level,venue){
+function buildDeck(level,venue,groups,touch){
   venue=venue||'home';
   const bag=[];
   const BASE=['drink','give','all','game','rule','item'];
   const all=POOL.map((c,i)=>[eff(i),i]).concat(ED.add.map(a=>[addCard(a),1000+a.id]));
   all.forEach(([c,i])=>{
     if(c[7])return;
-    const v=c[6];
-    if(venue==='pub'&&(v==='c'||NOPUB.has(c[3])))return;
-    if(venue==='chill'&&(v==='p'||NOCHILL.has(c[3])))return;
+    const v=c[6],ot=i<1000?POOL[i][3]:c[3];
+    if(venue==='pub'&&(v==='c'||NOPUB.has(ot)))return;
+    if(venue==='chill'&&(v==='p'||NOCHILL.has(ot)))return;
+    if(groups!=='multi'&&GROUPONLY.has(ot))return;
+    if(level===4&&touch!=='high'&&HEAVY.has(ot))return;
     if(venue==='home'&&v==='p')return;
     let w=0;
     if(level===4)w=c[1]===9?c[2]+1:(c[1]===1&&BASE.includes(c[0])?1:0);
@@ -458,10 +502,20 @@ function buildDeck(level,venue){
   return shuffle(out);
 }
 $('#start').addEventListener('click',()=>{
-  S={players:[],level:setup.level,venue:setup.venue||'home',deck:buildDeck(setup.level,setup.venue),idx:0,t:0,kings:0,cur:null,rules:[],roles:{},items:[],mates:[],uid:0};
+  S={players:[],level:setup.level,venue:setup.venue||'home',groups:setup.groups||'normal',touch:setup.touch||'low',deck:buildDeck(setup.level,setup.venue,setup.groups,setup.touch),idx:0,t:0,kings:0,cur:null,rules:[],roles:{},items:[],mates:[],uid:0};
+  if(S.groups==='multi'&&setup.opening!==false)S.cur={k:'all',ti:'จัดวงก่อนเล่น',tx:'นั่งสลับกันทีละคน ให้ข้างตัวเป็นคนที่ไม่ได้มาด้วยกัน\nนั่งเสร็จแล้วกดจั่วใบแรกได้เลย',me:''};
   hist=[];save();show('game');
 });
-$('#resume').addEventListener('click',()=>{hist=[];show('game')});
+$('#resume').addEventListener('click',()=>{
+  const ch=['level','venue','groups','touch'].some(k=>(S[k]||'')!==(setup[k]||''));
+  if(ch){
+    S.level=setup.level;S.venue=setup.venue||'home';S.groups=setup.groups||'normal';S.touch=setup.touch||'low';
+    const fresh=buildDeck(S.level,S.venue,S.groups,S.touch).filter(r=>r!==-1);
+    for(let i=S.idx;i<S.deck.length;i++)if(S.deck[i]!==-1)S.deck[i]=fresh.pop();
+    save();
+  }
+  hist=[];show('game');
+});
 
 function show(w){
   $('#setup').classList.toggle('hide',w!=='setup');
@@ -475,12 +529,17 @@ function show(w){
 /* ---------- game ---------- */
 const named=()=>S.players.length>0;
 const nm=i=>S.players[(i+S.players.length)%S.players.length];
-function fill(text,me){
+let lastTie=false;
+function fill(text,me,flirt){
   const n=S.players.length,lv=S.level;
   const others=named()?S.players.filter(p=>p!==me):[];
   const who=v=>`<b>${esc(v)}</b>`;
   const lst=a=>{const e=a.filter(x=>lv===4?x[0]===9:x[0]<=lv);return (e.length?pick(e):a[0]||[0,'...'])[1]};
-  const r1=others.length?pick(others):pick(SEATS);
+  const xd=()=>{const d=pick(DESC.filter(x=>x!==S.lastDesc));S.lastDesc=d;return 'คนที่ไม่ได้มาด้วยกันที่'+d};
+  const multi=S.groups==='multi';
+  lastTie=false;
+  let r1=others.length?pick(others):pick(SEATS);
+  if(multi&&flirt&&text.includes('{rand}')&&Math.random()<0.6){r1=xd();lastTie=true}
   const r2=others.length>1?pick(others.filter(x=>x!==r1)):pick(SEATS.filter(x=>x!==r1));
   lastRand=r1;
   const lazy=(t,k,f)=>t.includes(k)?t.replaceAll(k,f()):t;
@@ -488,6 +547,8 @@ function fill(text,me){
   t=lazy(t,'{me}',()=>who(named()?me:'คุณ'));
   t=lazy(t,'{next}',()=>who(n>1?nm(S.t+1):'คนทางซ้าย'));
   t=lazy(t,'{prev}',()=>who(n>1?nm(S.t-1):'คนทางขวา'));
+  t=lazy(t,'{x}',()=>{lastTie=true;return who(multi?xd():r1)});
+  t=t.replace(/&lt;(.+?)&gt;/g,(m,a)=>who(a));
   t=lazy(t,'{rand2}',()=>who(r2));
   t=lazy(t,'{rand}',()=>who(r1));
   t=lazy(t,'{cat}',()=>`<em>${esc((pick(getList('CAT'))||[0,'อะไรก็ได้'])[1])}</em>`);
@@ -498,7 +559,7 @@ function fill(text,me){
   return t;
 }
 function draw(){
-  if(S.idx>=S.deck.length){S.deck=buildDeck(S.level,S.venue);S.idx=0;S.kings=0;S.cur=null;save();render(false);return}
+  if(S.idx>=S.deck.length){S.deck=buildDeck(S.level,S.venue,S.groups,S.touch);S.idx=0;S.kings=0;S.cur=null;save();render(false);return}
   hist.push(JSON.stringify(S));if(hist.length>40)hist.shift();
   const me=named()?nm(S.t):`คนจั่วใบที่ ${S.idx+1}`;
   const ref=S.deck[S.idx++];
@@ -512,7 +573,7 @@ function draw(){
     let p=null;
     if(ref>=1000){const a=ED.add.find(a=>a.id===ref-1000);if(a)p=addCard(a)}else if(POOL[ref])p=eff(ref);
     if(!p){hist.pop();S.idx;return draw()}
-    c={k:p[0],ti:p[3],tx:fill(p[4],me),x:p[5],love:p[1]===9};
+    c={k:p[0],ti:p[3],tx:fill(p[4],me,p[1]===9),x:p[5],love:p[1]===9,tie:lastTie};
     if(c.k==='role')S.roles[c.x]=me;
     if(c.k==='item')S.items.push({id:++S.uid,o:me,n:c.x});
     if(c.k==='rule')c.open=true;
@@ -537,7 +598,7 @@ function cardHTML(c){
   }
   if(c.note)ex=`<div class="done">${esc(c.note)}</div>`;
   return `<div class="card s-${s}"><div class="corner">${ICON[s]}<span>${LABEL[c.k]}</span></div>
-  <div class="cbody"><h2>${esc(c.ti)}</h2><p>${c.tx}</p>${ex}${named()?`<div class="who">จั่วโดย ${esc(c.me)}</div>`:''}</div>
+  <div class="cbody"><h2>${esc(c.ti)}</h2><p>${c.tx}</p>${ex}${c.tie?'<div class="who">ถ้าเสมอกัน ให้เป่ายิ้งฉุบ</div>':''}${named()?`<div class="who">จั่วโดย ${esc(c.me)}</div>`:''}</div>
   <div class="corner br">${ICON[s]}<span>${LABEL[c.k]}</span></div></div>`;
 }
 function render(anim){
@@ -560,7 +621,7 @@ function renderFx(){
   if(S.items.length)h+=`<div class="lab">การ์ดที่เก็บไว้</div><ul>${S.items.map(it=>`<li><span>${esc(it.o)}: ${esc(it.n)}</span><button data-use="${it.id}">ใช้</button></li>`).join('')}</ul>`;
   if(S.mates.length)h+=`<div class="lab">คู่ชะตา (ดื่มด้วยกัน)</div><ul>${S.mates.map(m=>`<li><span>${esc(m[0])} กับ ${esc(m[1])}</span></li>`).join('')}</ul>`;
   if(!roles.length&&!S.rules.length&&!S.items.length&&!S.mates.length)h+='<p class="tip">ยังไม่มีกฎหรือการ์ดพิเศษ ไพ่สีดำจะมาเพิ่มตรงนี้</p>';
-  h+=`<p class="tip">ระดับ: ${['','สุภาพ','กลาง ๆ','แรง','ปาร์ตี้'][S.level]} · ${({home:'บ้าน',chill:'ร้านนั่งชิว',pub:'ผับ'})[S.venue||'home']} · ดื่มน้ำเปล่าแทนได้เสมอ</p>`;
+  h+=`<p class="tip">ระดับ: ${['','สุภาพ','กลาง ๆ','แรง','ปาร์ตี้'][S.level]}${S.groups==='multi'?' · หลายกลุ่ม':''} · ${({home:'บ้าน',chill:'ร้านนั่งชิว',pub:'ผับ'})[S.venue||'home']} · ดื่มน้ำเปล่าแทนได้เสมอ</p>`;
   $('#fx').innerHTML=h;
 }
 function closeCard(note){S.cur.open=false;S.cur.note=note;save();render(false)}
@@ -592,7 +653,7 @@ $('#dyes').addEventListener('click',()=>{$('#dlg').close();show('setup')});
 
 /* ---------- editor ---------- */
 const LV={1:'สุภาพ',2:'กลาง',3:'แรง',9:'จีบ'},VN={p:'ผับ',c:'ร้านชิว'};
-const TAGS=[['{me}','[คนเปิด]'],['{rand2}','[คนสุ่ม2]'],['{rand}','[คนสุ่ม]'],['{next}','[คนซ้าย]'],['{prev}','[คนขวา]'],['{cat}','[หมวดสุ่ม]'],['{nh}','[ใครเคยสุ่ม]'],['{ml}','[ใครน่าจะสุ่ม]'],['{q}','[คำถามสุ่ม]'],['{wyr}','[ตัวเลือกสุ่ม]']];
+const TAGS=[['{me}','[คนเปิด]'],['{rand2}','[คนสุ่ม2]'],['{rand}','[คนสุ่ม]'],['{next}','[คนซ้าย]'],['{prev}','[คนขวา]'],['{cat}','[หมวดสุ่ม]'],['{nh}','[ใครเคยสุ่ม]'],['{ml}','[ใครน่าจะสุ่ม]'],['{q}','[คำถามสุ่ม]'],['{wyr}','[ตัวเลือกสุ่ม]'],['{x}','[คนต่างกลุ่ม]']];
 const toF=t=>TAGS.reduce((a,[k,v])=>a.replaceAll(k,v),t);
 const fromF=t=>TAGS.reduce((a,[k,v])=>a.replaceAll(v,k),t);
 const NEWK={drink:'ดื่ม',give:'แจก',all:'ทั้งวง',game:'มินิเกม',vote:'โหวต',truth:'คำถาม',dare:'คำท้า'};
@@ -602,7 +663,7 @@ function rowsData(){
     return Object.keys(LISTS).flatMap(n=>LISTS[n].map(x=>{const id='l:'+n+'|'+x[1],e=ED.l[n+'|'+x[1]];
       return {id,kind:'list',list:n,l:x[0],ti:LNAME[n],tx:e&&e.tx||x[1],orig:x[1],off:!!(e&&e.off),note:e&&e.note||'',edited:!!e,suit:'spec'}}));
   }
-  const a=POOL.map((c,i)=>{const e=ED.c[ckey(c)]||null;return {id:'c:'+ckey(c),kind:c[0],l:c[1],v:c[6],ti:e&&e.ti||c[3],tx:e&&e.tx||c[4],orig:c[3]+' — '+c[4],off:!!(e&&e.off),note:e&&e.note||'',edited:!!e,suit:SUIT[c[0]]}});
+  const a=POOL.map((c,i)=>{const e=ED.c[ckey(c)]||null;return {id:'c:'+ckey(c),kind:c[0],l:c[1],v:c[6],ti:e&&e.ti||c[3],tx:e&&e.tx||c[4],orig:c[3]+' — '+c[4],ot:c[3],off:!!(e&&e.off),note:e&&e.note||'',edited:!!e,suit:SUIT[c[0]]}});
   return a.concat(ED.add.map(x=>({id:'a:'+x.id,kind:x.k,l:x.l,v:x.v,ti:x.ti,tx:x.tx,off:!!x.off,note:x.note||'',edited:true,isNew:true,suit:SUIT[x.k]})));
 }
 function passF(r){
@@ -632,12 +693,12 @@ function renderEdit(){
   const fl=[['all','ทั้งหมด'],['1','สุภาพ'],['2','กลาง'],['3','แรง'],['9','จีบ']].concat(ET.tab==='cards'?[['p','ผับ'],['c','ร้านชิว']]:[]).concat([['edited','ที่แก้แล้ว']]);
   $('#eflt').innerHTML=fl.map(([k,v])=>`<button data-f="${k}" aria-pressed="${ET.f===k}">${v}</button>`).join('');
   $('#elegend').textContent=ET.tab==='cards'
-    ?'[คนเปิด] = คนที่เปิดไพ่ · [คนสุ่ม] = แอปสุ่มคนทางซ้าย ขวา หรือตรงข้ามให้ · [คนซ้าย] [คนขวา] = คนข้าง ๆ · ข้อความในวงเล็บ [..สุ่ม] แอปจะสุ่มมาใส่จากแท็บ "ข้อความสุ่มในการ์ด"'
+    ?'[คนเปิด] = คนที่เปิดไพ่ · [คนสุ่ม] = แอปสุ่มคนทางซ้าย ขวา หรือตรงข้ามให้ (โหมดหลายกลุ่มอาจสุ่มเป็นคนที่ไม่ได้มาด้วยกัน) · [คนต่างกลุ่ม] = คนที่ไม่ได้มาด้วยกัน (ไม่ได้เลือกหลายกลุ่มจะใช้คนสุ่มแทน) · [คนซ้าย] [คนขวา] = คนข้าง ๆ · ข้อความในวงเล็บ [..สุ่ม] แอปจะสุ่มมาใส่จากแท็บ "ข้อความสุ่มในการ์ด"'
     :'ข้อความพวกนี้แอปจะสุ่มไปใส่ในการ์ด เช่น หมวดคำ, ใครเคย..., คำถามจริงหรือดื่ม';
   const rows=rowsData().filter(passF);
   $('#ecount').textContent=rows.length+' รายการ';
   $('#elist').innerHTML=rows.map(r=>{
-    const meta=r.kind==='list'?`${esc(LNAME[r.list])} · ${LV[r.l]||'ทุกระดับ'}`:`${esc(r.isNew?NEWK[r.kind]:LABEL[r.kind])} · ${LV[r.l]}${r.v?' · '+VN[r.v]:''}`;
+    const meta=r.kind==='list'?`${esc(LNAME[r.list])} · ${LV[r.l]||'ทุกระดับ'}`:`${esc(r.isNew?NEWK[r.kind]:LABEL[r.kind])} · ${LV[r.l]}${r.v?' · '+VN[r.v]:''}${r.ot&&HEAVY.has(r.ot)?' · แตะตัวเยอะ':''}${r.ot&&GROUPONLY.has(r.ot)?' · เฉพาะหลายกลุ่ม':''}`;
     const tag=r.isNew?'<i>ใหม่</i>':r.off?'<i>ปิดอยู่</i>':r.edited?'<i>แก้แล้ว</i>':'';
     return `<div class="erow s-${r.suit}${r.off?' off':''}" data-id="${esc(r.id)}"><div class="meta">${meta}${tag}</div>
       ${r.kind==='list'?'':`<b>${esc(r.ti)}</b>`}<p>${esc(toF(r.tx))}</p>${r.note?`<div class="nt">โน้ต: ${esc(r.note)}</div>`:''}
