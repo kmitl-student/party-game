@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ไพ่วงเหล้า</title>
+<meta name="claude:search" content="เกมไพ่สำหรับเล่นในวงเหล้า เปิดบนมือถือเครื่องเดียวแล้วผลัดกันจั่ว ไพ่แต่ละใบสั่งให้ดื่ม แจก เล่นมินิเกม ตั้งกฎ หรือรับบทบาทพิเศษ มีแก้วราชาที่ใบที่สี่ต้องดื่มหมด เป็นเกมแนวไพ่ดื่มบนโต๊ะสีแดงเข้ม ปรับระดับความแรงได้สามระดับ">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@500;600&family=IBM+Plex+Sans+Thai:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#8a0e23;--bg2:#5e0716;--ink:#fff4ef;--mute:#f5c9cf;--card:#fffdfb;--cink:#1d1114;--acc:#ffd23f;--red:#c8102e;--blue:#1d4ed8;--orange:#e85d04;--blk:#18181b}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color:var(--ink);font:16px/1.55 "IBM Plex Sans Thai",system-ui,sans-serif;overflow-x:clip;
+background:radial-gradient(ellipse at 50% 30%,#a3142c 0,var(--bg) 45%,var(--bg2) 100%) fixed}
+h1,h2,h3,.big,.disp{font-family:Mitr,"IBM Plex Sans Thai",sans-serif;font-weight:600;line-height:1.1;margin:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:14px;min-height:44px;padding:10px 16px;background:rgba(255,255,255,.12);color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button:active{transform:translateY(1px)}
+.hide{display:none!important}
+
+/* setup */
+#setup{max-width:560px;margin:0 auto;padding:28px 18px 40px}
+.poster{display:grid;justify-items:center;text-align:center;gap:6px;margin-bottom:22px}
+.poster svg{width:min(78vw,300px);height:auto}
+.poster h1{font-size:clamp(40px,11vw,56px);color:var(--acc)}
+.poster p{margin:0;color:var(--mute);font-size:17px}
+.panel{background:rgba(0,0,0,.22);border-radius:20px;padding:18px;margin-bottom:14px}
+.panel h3{font-size:18px;margin-bottom:10px}
+.row{display:flex;gap:8px}
+.row input{flex:1;font-size:16px;padding:10px 14px;border-radius:12px;border:0;background:#fff;color:var(--cink);min-height:44px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{display:inline-flex;align-items:center;gap:4px;background:#fff;color:var(--cink);border-radius:999px;padding:2px 4px 2px 14px;font-weight:600}
+.chip button{background:none;color:var(--red);min-height:36px;min-width:36px;padding:0;font-size:20px;line-height:1}
+.note{color:var(--mute);font-size:14px;margin:8px 0 0}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.seg button{display:grid;gap:2px;padding:10px 6px;text-align:center}
+.seg button small{font-size:13px;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--acc);color:var(--cink)}
+.seg button[aria-pressed=true] small{color:#5b4a00}
+.go{width:100%;background:var(--acc);color:var(--cink);font-family:Mitr,sans-serif;font-size:22px;min-height:60px;margin-top:6px}
+.ghost{width:100%;margin-top:10px;background:transparent;border:2px solid rgba(255,255,255,.35)}
+
+/* game */
+#game{min-height:100%;display:grid;grid-template-rows:auto 1fr;max-width:1100px;margin:0 auto}
+.top{display:flex;align-items:center;gap:12px;padding:12px 16px}
+.top h1{font-size:22px;color:var(--acc);flex:1}
+.count{text-align:right;font-size:14px;color:var(--mute);line-height:1.2}
+.count b{display:block;font:600 22px Mitr,sans-serif;color:var(--ink)}
+.cup{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mute);line-height:1.2}
+.cup svg{width:34px;height:40px}
+.play{display:grid;gap:14px;padding:0 16px 24px;align-content:start}
+@media(min-width:900px){.play{grid-template-columns:minmax(0,1fr) 340px;align-items:start}#fx{margin-top:44px}}
+.stagewrap{display:grid;justify-items:center;gap:12px}
+.turn{font-size:18px;color:var(--mute);text-align:center;min-height:28px}
+.turn b{color:var(--acc);font-family:Mitr,sans-serif;font-size:22px}
+.stage{width:min(86vw,370px,calc((100svh - 250px)*5/7));min-width:240px;aspect-ratio:5/7;position:relative}
+.stage::before,.stage::after{content:"";position:absolute;inset:0;border-radius:22px;background:#f1e6e3;transform:translate(6px,6px) rotate(2deg);box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.stage::after{transform:translate(-4px,4px) rotate(-2.5deg)}
+.stage.empty::before,.stage.empty::after{display:none}
+.card{position:absolute;inset:0;z-index:1;border-radius:22px;background:var(--card);color:var(--cink);box-shadow:0 12px 30px rgba(0,0,0,.45);display:grid;grid-template-rows:auto 1fr auto;padding:14px;cursor:pointer;--s:var(--red)}
+.card.in{animation:deal .35s cubic-bezier(.2,.8,.3,1.2)}
+@keyframes deal{from{transform:translateY(40px) rotate(-8deg) scale(.88);opacity:0}}
+@media(prefers-reduced-motion:reduce){.card.in{animation:none}}
+.card.back{background:var(--red) repeating-linear-gradient(45deg,transparent 0 14px,rgba(255,255,255,.13) 14px 16px),var(--red);background-blend-mode:normal;border:10px solid #fff;display:grid;place-items:center;grid-template-rows:1fr}
+.back .mark{background:#fff;color:var(--red);border-radius:16px;padding:16px 18px;text-align:center}
+.back .mark b{display:block;font:600 26px Mitr,sans-serif}
+.back .mark span{font-size:14px;color:#6b2a33}
+.card.s-game{--s:var(--blue)}.card.s-dare{--s:var(--orange)}.card.s-spec{--s:var(--blk)}
+.corner{display:flex;align-items:center;gap:6px;color:var(--s);font:600 15px Mitr,sans-serif}
+.corner svg{width:26px;height:26px;flex:none}
+.corner.br{justify-self:end;transform:rotate(180deg)}
+.cbody{display:grid;align-content:center;gap:12px;text-align:center;padding:4px 6px;overflow:auto}
+.cbody h2{font-size:clamp(28px,8.5vw,40px);color:var(--s)}
+.cbody p{margin:0;font-size:clamp(17px,4.6vw,20px);line-height:1.5;white-space:pre-line}
+.cbody b{color:var(--s);font-family:Mitr,sans-serif;font-weight:500}
+.cbody em{font-style:normal;background:#fff1b8;border-radius:6px;padding:0 4px;font-weight:600}
+.cbody .who{font-size:14px;color:#7a6a6d}
+.extra{display:grid;gap:8px}
+.extra .row input{background:#f4ecea;border:1px solid #d9c9c6}
+.extra button{background:var(--blk);color:#fff;font-size:15px;padding:8px 12px}
+.sugg{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.sugg button{background:#f4ecea;color:var(--cink);font-size:14px;min-height:36px;padding:4px 10px;border-radius:999px}
+.done{color:#15803d;font-weight:600}
+.ctl{display:grid;grid-template-columns:auto 1fr auto;gap:10px;width:min(100%,420px)}
+.ctl .big{background:var(--acc);color:var(--cink);font-size:22px;min-height:58px}
+.ctl button:disabled{opacity:.4;cursor:default}
+#fx{background:rgba(0,0,0,.22);border-radius:20px;padding:16px;width:min(100%,560px);justify-self:center}
+#fx h3{font-size:18px;margin-bottom:8px}
+#fx ul{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:6px}
+#fx li{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);border-radius:12px;padding:6px 6px 6px 12px}
+#fx li span{flex:1}
+#fx li button{min-height:36px;padding:4px 12px;font-size:14px;background:rgba(255,255,255,.18)}
+#fx .lab{font-size:13px;color:var(--mute);margin:10px 0 4px}
+#fx .tip{font-size:13px;color:var(--mute);margin:10px 0 0}
+dialog{border:0;border-radius:20px;background:#fff;color:var(--cink);padding:20px;max-width:340px}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+dialog h3{font-size:22px;margin-bottom:8px}
+dialog .row{margin-top:14px}
+dialog button{flex:1;background:#eee;color:var(--cink)}
+dialog button.warn{background:var(--red);color:#fff}
+</style>
+</head>
+<body>
+
+<section id="setup">
+  <div class="poster">
+    <svg viewBox="0 0 300 190" aria-hidden="true">
+      <g transform="translate(150 175)">
+        <g transform="rotate(-24) translate(-40 -150)"><rect width="80" height="112" rx="10" fill="#fff"/><rect x="7" y="7" width="66" height="98" rx="6" fill="#1d4ed8"/><path d="M40 30l18 26-18 26-18-26z" fill="#fff"/></g>
+        <g transform="rotate(-8) translate(-40 -158)"><rect width="80" height="112" rx="10" fill="#fff"/><rect x="7" y="7" width="66" height="98" rx="6" fill="#e85d04"/><path d="M45 26L30 60h12l-6 28 20-38H44z" fill="#fff"/></g>
+        <g transform="rotate(10) translate(-40 -158)"><rect width="80" height="112" rx="10" fill="#fff"/><rect x="7" y="7" width="66" height="98" rx="6" fill="#18181b"/><path d="M20 70l6-30 14 14 14-14 6 30z" fill="#ffd23f"/></g>
+        <g transform="rotate(26) translate(-40 -150)"><rect width="80" height="112" rx="10" fill="#fff"/><rect x="7" y="7" width="66" height="98" rx="6" fill="#c8102e"/><path d="M24 30h32l-5 50H29z" fill="#fff"/><path d="M27 48h26l-3 30H30z" fill="#ffd23f"/></g>
+      </g>
+    </svg>
+    <h1>ไพ่วงเหล้า</h1>
+    <p>ส่งมือถือวนในวง จั่วทีละใบ แล้วทำตามที่ไพ่สั่ง</p>
+  </div>
+
+  <div class="panel">
+    <h3>ใครอยู่ในวงบ้าง</h3>
+    <form class="row" id="addf">
+      <input id="pname" maxlength="20" placeholder="พิมพ์ชื่อ แล้วกดเพิ่ม" autocomplete="off" aria-label="ชื่อผู้เล่น">
+      <button type="submit">เพิ่ม</button>
+    </form>
+    <div class="chips" id="plist"></div>
+    <p class="note">ใส่ชื่อเรียงตามที่นั่งในวง ไพ่จะเรียกชื่อคนจั่วกับคนข้าง ๆ ให้ หรือจะไม่ใส่ชื่อเลยก็เล่นได้</p>
+  </div>
+
+  <div class="panel">
+    <h3>ความแรง</h3>
+    <div class="seg" id="lvl">
+      <button data-l="1">สุภาพ<small>เล่นได้ทุกวง</small></button>
+      <button data-l="2">กลาง ๆ<small>เริ่มมีคำถามแซว</small></button>
+      <button data-l="3">แรง<small>เฉพาะวงสนิท</small></button>
+    </div>
+  </div>
+
+  <button class="go" id="start">สับไพ่ เริ่มเลย</button>
+  <button class="ghost hide" id="resume">เล่นต่อจากเกมเดิม</button>
+  <p class="note" style="text-align:center">ทุกคำสั่งให้ดื่ม จะดื่มน้ำเปล่าแทนก็ได้ ไม่มีใครบังคับ</p>
+</section>
+
+<section id="game" class="hide">
+  <header class="top">
+    <h1>ไพ่วงเหล้า</h1>
+    <div class="cup" id="cup"></div>
+    <div class="count"><b id="left">52</b>ใบที่เหลือ</div>
+  </header>
+  <main class="play">
+    <div class="stagewrap">
+      <div class="turn" id="turn"></div>
+      <div class="stage" id="stage"></div>
+      <div class="ctl">
+        <button id="undo" aria-label="ย้อนไพ่ใบล่าสุด">ย้อน</button>
+        <button id="draw" class="big">จั่วไพ่</button>
+        <button id="menu">เมนู</button>
+      </div>
+    </div>
+    <aside id="fx"></aside>
+  </main>
+</section>
+
+<dialog id="dlg">
+  <h3>เมนู</h3>
+  <p>จะกลับไปหน้าตั้งค่าเพื่อแก้ชื่อหรือความแรงไหม เกมนี้จะยังเก็บไว้ กลับมาเล่นต่อได้</p>
+  <div class="row"><button id="dno">ปิด</button><button id="dyes" class="warn">ไปหน้าตั้งค่า</button></div>
+</dialog>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+const ICON={
+  drink:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h12l-1.6 17a1 1 0 0 1-1 1H8.6a1 1 0 0 1-1-1z"/><path d="M6.8 9h10.4" /></svg>',
+  game:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.3" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/></svg>',
+  dare:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6z"/></svg>',
+  spec:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 18 4.5 7l5 4.5L12 5l2.5 6.5 5-4.5L21 18z"/><rect x="3" y="19" width="18" height="2" rx="1"/></svg>'
+};
+const SUIT={drink:'drink',give:'drink',all:'drink',game:'game',vote:'game',truth:'dare',dare:'dare',rule:'spec',role:'spec',item:'spec',mate:'spec',king:'spec'};
+const LABEL={drink:'ดื่ม',give:'แจก',all:'ทั้งวง',game:'มินิเกม',vote:'โหวต',truth:'จริงหรือดื่ม',dare:'คำท้า',rule:'ตั้งกฎ',role:'บทบาท',item:'การ์ดเก็บ',mate:'คู่ชะตา',king:'แก้วราชา'};
+
+// [kind, level, weight, title, text, extra]
+const POOL=[
+['drink',1,3,'ดื่ม 1 อึก','{me} ดื่ม 1 อึก'],
+['drink',1,2,'ดื่ม 2 อึก','{me} ดื่ม 2 อึก'],
+['drink',2,1,'ดื่ม 3 อึก','{me} ดื่ม 3 อึก ไม่มีข้อแม้'],
+['drink',3,1,'หมดแก้ว','{me} หมดแก้วที่ถืออยู่!'],
+['give',1,3,'แจก 2 อึก','{me} เลือกคนดื่ม 2 อึก\nจะให้คนเดียวหรือแบ่งสองคนก็ได้'],
+['give',2,2,'แจก 4 อึก','{me} แจก 4 อึกให้ใครก็ได้ในวง แบ่งยังไงก็ได้'],
+['give',1,2,'คนถัดไปดื่ม','{next} ดื่ม 1 อึก'],
+['give',1,2,'คนก่อนหน้าดื่ม','{prev} ดื่ม 1 อึก'],
+['give',1,1,'ดื่มเป็นคู่','{me} กับ {rand} ดื่มพร้อมกัน 1 อึก'],
+['all',1,2,'ชนแก้ว!','ทุกคนยกแก้วชนกันแล้วดื่ม 1 อึก'],
+['all',1,1,'คนสุดท้ายยกมือ','ทุกคนรีบยกมือขึ้น!\nคนสุดท้ายดื่ม 2 อึก'],
+['all',1,1,'แตะจมูก','ทุกคนรีบเอานิ้วแตะจมูก!\nคนสุดท้ายดื่ม'],
+['all',1,1,'ติดมือถือ','ใครจับมือถือคนล่าสุด (ไม่นับ {me}) ดื่ม 1 อึก'],
+['all',1,1,'น้องเล็กดื่ม','คนที่อายุน้อยที่สุดในวงดื่ม 1 อึก'],
+['all',1,1,'มาสายดื่ม','คนที่มาถึงวงคนสุดท้ายดื่ม 2 อึก'],
+['all',1,1,'เสื้อดำ','ทุกคนที่ใส่เสื้อสีดำดื่ม 1 อึก'],
+['all',2,1,'น้ำตก','ทุกคนเริ่มดื่มพร้อมกัน\n{me} หยุดได้ก่อน แล้วคนถัดไปถึงจะหยุดได้ วนไปเรื่อย ๆ'],
+['game',1,3,'หมวดคำ','หมวด: {cat}\nเริ่มที่ {me} วนพูดทีละคน ใครคิดไม่ออกหรือพูดซ้ำดื่ม'],
+['game',1,2,'เป่ายิ้งฉุบ','{me} เป่ายิ้งฉุบกับ {rand} สองในสาม\nคนแพ้ดื่ม 2 อึก'],
+['game',1,1,'ห้ามพูดเจ็ด','เริ่มที่ {me} วนนับเลขทีละคน เลขที่มี 7 หรือหาร 7 ลงตัวให้ตบมือแทน\nคนพลาดดื่ม'],
+['game',1,1,'ไปตลาด','{me} เริ่ม "ไปตลาดซื้อ..." คนต่อไปต้องพูดของเดิมทั้งหมดแล้วเพิ่ม 1 อย่าง\nจำผิดดื่ม'],
+['game',1,1,'ทายเลข','{me} แอบคิดเลข 1–10 ให้ {rand} ทาย\nผิด คนทายดื่ม / ถูก {me} ดื่ม'],
+['game',1,1,'จ้องตา','{me} จ้องตากับ {rand}\nใครหลบตาหรือหลุดหัวเราะก่อนดื่ม'],
+['game',2,1,'คำคล้องจอง','{me} พูดคำหนึ่งคำ แล้ววนต่อด้วยคำที่สัมผัสกัน\nคิดไม่ออกใน 5 วิดื่ม'],
+['vote',1,3,'ใครน่าจะ...','นับ 1-2-3 แล้วทุกคนชี้คนที่น่าจะ{ml}\nคนโดนชี้เยอะสุดดื่ม'],
+['truth',1,3,'ใครเคย','ใครเคย{nh}\nดื่ม!'],
+['truth',2,2,'จริงหรือดื่ม','{me} ตอบตามจริง:\n{q}\nไม่ตอบดื่ม 2 อึก'],
+['dare',1,1,'ร้องเพลง','{me} ร้องท่อนฮุกเพลงที่ {rand} เลือก\nไม่ร้องดื่ม 2 อึก'],
+['dare',2,1,'หางเสียงจ้า','{me} ต้องลงท้ายทุกประโยคว่า "จ้า" จนกว่าจะถึงตาตัวเองอีกรอบ\nลืมเมื่อไหร่ดื่ม'],
+['dare',2,1,'เลียนแบบ','{me} เลียนแบบคนในวงหนึ่งคนให้ทุกคนทาย\nทายไม่ถูกใน 3 ครั้ง {me} ดื่ม'],
+['dare',2,1,'ชมกันหน่อย','{me} ชม {rand} แบบจริงจัง 3 ข้อ ห้ามซ้ำ\nชมไม่ครบดื่ม'],
+['dare',3,1,'แชทล่าสุด','{me} ให้ {rand} อ่านแชทล่าสุดในมือถือ 1 ข้อความ\nไม่ยอมดื่ม 3 อึก'],
+['dare',3,1,'ตามสั่ง','{rand} สั่งให้ {me} ทำอะไรก็ได้ 1 อย่าง (ไม่อันตราย)\nไม่ทำหมดแก้ว'],
+['dare',3,1,'ลงสตอรี่','{me} ลงสตอรี่รูปวงนี้พร้อมแคปชันที่ {rand} คิดให้\nไม่ทำดื่ม 3 อึก'],
+['rule',1,3,'ตั้งกฎ','{me} ตั้งกฎใหม่ 1 ข้อ ใช้จนจบสำรับ\nใครฝ่าฝืนดื่ม'],
+['role',1,2,'เจ้าคำถาม','{me} เป็นเจ้าคำถาม ใครเผลอตอบคำถามของ {me} ต้องดื่ม จนกว่าจะมีเจ้าคำถามคนใหม่','เจ้าคำถาม'],
+['role',1,2,'ราชานิ้วโป้ง','{me} วางนิ้วโป้งบนขอบโต๊ะเมื่อไหร่ก็ได้ คนสุดท้ายที่ทำตามดื่ม จนกว่าจะมีราชาคนใหม่','ราชานิ้วโป้ง'],
+['item',1,2,'บัตรเข้าห้องน้ำ','{me} เก็บบัตรนี้ไว้ ใช้ไปห้องน้ำได้ 1 ครั้ง\nใครไปโดยไม่มีบัตรดื่ม 1 อึก','บัตรเข้าห้องน้ำ'],
+['item',1,1,'บัตรสะท้อน','{me} เก็บบัตรนี้ไว้ ใช้โยนการดื่มครั้งหนึ่งไปให้คนอื่น','บัตรสะท้อน'],
+['mate',1,2,'คู่ชะตา','{me} เลือกคู่ 1 คน\nทุกครั้งที่ {me} ดื่ม คู่ต้องดื่มด้วย จนจบสำรับ'],
+];
+const CAT=['ยี่ห้อเบียร์','ยี่ห้อรถยนต์','ผลไม้','จังหวัดในไทย','อาหารอีสาน','ขนมไทย','สัตว์สี่ขา','แบรนด์มือถือ','ประเทศในเอเชีย','เพลงลูกทุ่ง','ตัวละครการ์ตูน','ของในเซเว่น','ร้านชาบู/หมูกระทะ','กับแกล้ม','ทีมฟุตบอล','สถานีรถไฟฟ้า'];
+const NH=[[1,'ร้องไห้ตอนดูหนัง'],[1,'ส่งข้อความผิดแชท'],[1,'หลับในห้องเรียนหรือในที่ประชุม'],[1,'บอกว่า "ถึงแล้ว" ทั้งที่ยังไม่ออกจากบ้าน'],[1,'ลืมชื่อคนที่ทักเรา'],[1,'แอบกินของในตู้เย็นของคนอื่น'],[1,'ตื่นสายจนพลาดเรื่องสำคัญ'],
+[2,'แอบส่องไอจีแฟนเก่า'],[2,'เมาจนจำไม่ได้ว่ากลับบ้านยังไง'],[2,'เผลอกดไลก์รูปเก่าตอนแอบส่อง'],[2,'โดนเทหน้างาน'],[2,'แอบชอบคนในวงนี้'],
+[3,'ทักแฟนเก่าตอนเมา'],[3,'จูบคนที่เพิ่งเจอวันแรก'],[3,'คุยซ้อนสองคนพร้อมกัน'],[3,'แอบชอบแฟนเพื่อน']];
+const ML=[[1,'ตื่นสายที่สุดพรุ่งนี้'],[1,'เมาก่อนใครในวง'],[1,'ยึดไมค์คาราโอเกะไม่ยอมปล่อย'],[1,'ลืมของไว้ที่ร้าน'],[1,'หลับในวงคนแรก'],[1,'เป็นคนออกเงินแล้วลืมทวง'],
+[2,'ทักแฟนเก่าคืนนี้'],[2,'แต่งงานคนแรกของวง'],[2,'โกหกเก่งที่สุด'],[2,'โดนจับได้ว่าแอบส่องใครสักคน'],
+[3,'มีคนคุยเยอะที่สุด'],[3,'เคยแอบชอบคนในวงนี้'],[3,'ตื่นมาแล้วจำไม่ได้ว่าเมื่อคืนทำอะไร']];
+const Q=[[2,'เรื่องที่อายที่สุดตอนเมาคืออะไร'],[2,'คนในวงนี้ที่หน้าตาดีที่สุดคือใคร'],[2,'ความลับที่ไม่เคยบอกพ่อแม่ 1 เรื่อง'],[2,'ใครในวงนี้ที่คุณจะไม่ไปเที่ยวด้วยสองต่อสอง'],[2,'โกหกเรื่องอะไรล่าสุด'],
+[3,'จูบครั้งล่าสุดเมื่อไหร่ กับใคร'],[3,'ถ้าต้องเดตกับคนในวงหนึ่งคน เลือกใคร'],[3,'เรื่องที่เสียดายที่สุดในความรัก'],[3,'แชทไหนในมือถือที่ไม่อยากให้ใครเห็นที่สุด']];
+const RULES=['ห้ามพูดคำหยาบ','ห้ามชี้นิ้ว','ห้ามเรียกชื่อใคร','ดื่มได้แค่มือซ้าย','ต้องพูด "ขอบคุณครับ/ค่ะ" ก่อนดื่ม','ห้ามพูดคำว่า "ไม่"'];
+
+const KEY='pg-cards-v1';
+let S=null, hist=[];
+let setup={players:[],level:1};
+try{const v=JSON.parse(localStorage.getItem(KEY+'-setup'));if(v&&Array.isArray(v.players))setup=v}catch(e){}
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(KEY+'-setup',JSON.stringify(setup))}catch(e){}};
+
+/* ---------- setup ---------- */
+function drawSetup(){
+  $('#plist').innerHTML=setup.players.map((p,i)=>`<span class="chip">${esc(p)}<button data-i="${i}" aria-label="ลบ ${esc(p)}">×</button></span>`).join('');
+  document.querySelectorAll('#lvl button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.l===setup.level));
+  $('#resume').classList.toggle('hide',!(S&&S.deck&&S.idx<S.deck.length));
+}
+$('#addf').addEventListener('submit',e=>{
+  e.preventDefault();const v=$('#pname').value.trim();
+  if(v&&!setup.players.includes(v)){setup.players.push(v);save()}
+  $('#pname').value='';$('#pname').focus();drawSetup();
+});
+$('#plist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setup.players.splice(+b.dataset.i,1);save();drawSetup()});
+$('#lvl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setup.level=+b.dataset.l;save();drawSetup()});
+
+function buildDeck(level){
+  const bag=[];
+  POOL.forEach((c,i)=>{if(c[1]<=level){let w=c[2]+(level===3&&c[1]===3?1:0);for(let k=0;k<w;k++)bag.push(i)}});
+  const out=[];
+  while(out.length<48)out.push(...shuffle(bag.slice()));
+  out.length=48;
+  for(let k=0;k<4;k++)out.push(-1);
+  return shuffle(out);
+}
+$('#start').addEventListener('click',()=>{
+  const pn=$('#pname').value.trim();
+  if(pn&&!setup.players.includes(pn)){setup.players.push(pn);$('#pname').value=''}
+  S={players:setup.players.slice(),level:setup.level,deck:buildDeck(setup.level),idx:0,t:0,kings:0,cur:null,rules:[],roles:{},items:[],mates:[],uid:0};
+  hist=[];save();show('game');
+});
+$('#resume').addEventListener('click',()=>{hist=[];show('game')});
+
+function show(w){
+  $('#setup').classList.toggle('hide',w!=='setup');
+  $('#game').classList.toggle('hide',w!=='game');
+  if(w==='game')render(false);else drawSetup();
+  scrollTo(0,0);
+}
+
+/* ---------- game ---------- */
+const named=()=>S.players.length>0;
+const nm=i=>S.players[(i+S.players.length)%S.players.length];
+function fill(text,me){
+  const n=S.players.length,lv=S.level;
+  const others=named()?S.players.filter(p=>p!==me):[];
+  const who=v=>`<b>${esc(v)}</b>`;
+  const lst=a=>pick(a.filter(x=>x[0]<=lv))[1];
+  return esc(text)
+    .replaceAll('{me}',who(named()?me:'คุณ'))
+    .replaceAll('{next}',who(n>1?nm(S.t+1):'คนทางซ้าย'))
+    .replaceAll('{prev}',who(n>1?nm(S.t-1):'คนทางขวา'))
+    .replaceAll('{rand}',who(others.length?pick(others):'ใครก็ได้ 1 คน'))
+    .replaceAll('{cat}',`<em>${esc(pick(CAT))}</em>`)
+    .replaceAll('{nh}',`<em>${esc(lst(NH))}</em>`)
+    .replaceAll('{ml}',`<em>${esc(lst(ML))}</em>`)
+    .replaceAll('{q}',`<em>${esc(lst(Q))}</em>`);
+}
+function draw(){
+  if(S.idx>=S.deck.length){S.deck=buildDeck(S.level);S.idx=0;S.kings=0;S.cur=null;save();render(false);return}
+  hist.push(JSON.stringify(S));if(hist.length>40)hist.shift();
+  const me=named()?nm(S.t):`คนจั่วใบที่ ${S.idx+1}`;
+  const ref=S.deck[S.idx++];
+  let c;
+  if(ref<0){
+    S.kings++;
+    c=S.kings<4
+      ?{k:'king',ti:`แก้วราชา ${S.kings}/4`,tx:fill('{me} รินเครื่องดื่มของตัวเองลงแก้วกลางนิดหนึ่ง\nใครจั่วแก้วราชาใบที่ 4 ต้องดื่มแก้วกลางทั้งหมด',me)}
+      :{k:'king',ti:'แก้วราชาใบสุดท้าย!',tx:fill('{me} ดื่มแก้วกลางให้หมด!',me)};
+  }else{
+    const p=POOL[ref];
+    c={k:p[0],ti:p[3],tx:fill(p[4],me),x:p[5]};
+    if(c.k==='role')S.roles[c.x]=me;
+    if(c.k==='item')S.items.push({id:++S.uid,o:me,n:c.x});
+    if(c.k==='rule'||c.k==='mate')c.open=true;
+  }
+  c.me=me;
+  S.cur=c;
+  if(named())S.t=(S.t+1)%S.players.length;
+  save();render(true);
+}
+function cupSVG(){
+  const f=S.kings>=4?0:S.kings/3;const h=26*f;
+  return `<svg viewBox="0 0 34 40" aria-hidden="true"><defs><clipPath id="cc"><path d="M5 4h24l-3 32H8z"/></clipPath></defs><rect x="0" y="${36-h}" width="34" height="${h}" fill="#ffd23f" clip-path="url(#cc)"/><path d="M5 4h24l-3 32H8z" fill="none" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/></svg><span>แก้วราชา<br>${Math.min(S.kings,4)}/4</span>`;
+}
+function cardHTML(c){
+  const s=SUIT[c.k];
+  let ex='';
+  if(c.open&&c.k==='rule')ex=`<div class="extra"><form class="row" id="rulef"><input id="rulein" maxlength="60" placeholder="พิมพ์กฎใหม่" aria-label="กฎใหม่"><button>ใช้กฎนี้</button></form><div class="sugg">${RULES.map(r=>`<button type="button" data-r="${esc(r)}">${esc(r)}</button>`).join('')}</div></div>`;
+  if(c.open&&c.k==='mate'){
+    const others=S.players.filter(p=>p!==c.me);
+    ex=others.length?`<div class="sugg">${others.map(p=>`<button type="button" data-m="${esc(p)}">${esc(p)}</button>`).join('')}</div>`:`<div class="sugg"><button type="button" data-m="คู่ที่เลือก">จับคู่แล้ว</button></div>`;
+  }
+  if(c.note)ex=`<div class="done">${esc(c.note)}</div>`;
+  return `<div class="card s-${s}"><div class="corner">${ICON[s]}<span>${LABEL[c.k]}</span></div>
+  <div class="cbody"><h2>${esc(c.ti)}</h2><p>${c.tx}</p>${ex}${named()?`<div class="who">จั่วโดย ${esc(c.me)}</div>`:''}</div>
+  <div class="corner br">${ICON[s]}<span>${LABEL[c.k]}</span></div></div>`;
+}
+function render(anim){
+  const left=S.deck.length-S.idx;
+  $('#left').textContent=left;
+  $('#cup').innerHTML=cupSVG();
+  $('#stage').classList.toggle('empty',left===0);
+  $('#stage').innerHTML=S.cur?cardHTML(S.cur):`<div class="card back"><div class="mark"><b>ไพ่วงเหล้า</b><span>แตะเพื่อจั่วใบแรก</span></div></div>`;
+  if(anim)$('#stage .card').classList.add('in');
+  $('#turn').innerHTML=left===0?'ไพ่หมดสำรับแล้ว!':named()?`ตาของ <b>${esc(nm(S.t))}</b>`:'ส่งมือถือให้คนถัดไป';
+  $('#draw').textContent=left===0?'สับไพ่ใหม่':'จั่วไพ่';
+  $('#undo').disabled=!hist.length;
+  renderFx();
+}
+function renderFx(){
+  let h='<h3>ในวงตอนนี้</h3>';
+  const roles=Object.entries(S.roles);
+  if(roles.length)h+=`<div class="lab">บทบาท</div><ul>${roles.map(([r,p])=>`<li><span><b>${esc(r)}</b>: ${esc(p)}</span></li>`).join('')}</ul>`;
+  if(S.rules.length)h+=`<div class="lab">กฎ (ฝ่าฝืนดื่ม)</div><ul>${S.rules.map((r,i)=>`<li><span>${esc(r)}</span><button data-dr="${i}" aria-label="ยกเลิกกฎ">ยกเลิก</button></li>`).join('')}</ul>`;
+  if(S.items.length)h+=`<div class="lab">การ์ดที่เก็บไว้</div><ul>${S.items.map(it=>`<li><span>${esc(it.o)}: ${esc(it.n)}</span><button data-use="${it.id}">ใช้</button></li>`).join('')}</ul>`;
+  if(S.mates.length)h+=`<div class="lab">คู่ชะตา (ดื่มด้วยกัน)</div><ul>${S.mates.map(m=>`<li><span>${esc(m[0])} กับ ${esc(m[1])}</span></li>`).join('')}</ul>`;
+  if(!roles.length&&!S.rules.length&&!S.items.length&&!S.mates.length)h+='<p class="tip">ยังไม่มีกฎหรือการ์ดพิเศษ ไพ่สีดำจะมาเพิ่มตรงนี้</p>';
+  h+=`<p class="tip">ระดับ: ${['','สุภาพ','กลาง ๆ','แรง'][S.level]} · ดื่มน้ำเปล่าแทนได้เสมอ</p>`;
+  $('#fx').innerHTML=h;
+}
+function closeCard(note){S.cur.open=false;S.cur.note=note;save();render(false)}
+
+$('#draw').addEventListener('click',draw);
+$('#undo').addEventListener('click',()=>{if(!hist.length)return;S=JSON.parse(hist.pop());save();render(true)});
+$('#stage').addEventListener('click',e=>{
+  const r=e.target.closest('[data-r]'),m=e.target.closest('[data-m]');
+  if(r){S.rules.push(r.dataset.r);closeCard('เพิ่มกฎแล้ว: '+r.dataset.r);return}
+  if(m){S.mates.push([S.cur.me,m.dataset.m]);closeCard('จับคู่กับ '+m.dataset.m+' แล้ว');return}
+  if(e.target.closest('input,button,form'))return;
+  if(S.cur&&S.cur.open)return;
+  draw();
+});
+$('#stage').addEventListener('submit',e=>{
+  e.preventDefault();const v=$('#rulein').value.trim();if(!v)return;
+  S.rules.push(v);closeCard('เพิ่มกฎแล้ว: '+v);
+});
+$('#fx').addEventListener('click',e=>{
+  const d=e.target.closest('[data-dr]'),u=e.target.closest('[data-use]');
+  if(d){hist.push(JSON.stringify(S));S.rules.splice(+d.dataset.dr,1)}
+  else if(u){hist.push(JSON.stringify(S));S.items=S.items.filter(it=>it.id!==+u.dataset.use)}
+  else return;
+  save();render(false);
+});
+$('#menu').addEventListener('click',()=>$('#dlg').showModal());
+$('#dno').addEventListener('click',()=>$('#dlg').close());
+$('#dyes').addEventListener('click',()=>{$('#dlg').close();show('setup')});
+
+show(S&&S.deck&&S.idx>0&&S.idx<S.deck.length?'game':'setup');
+}
+</script>
+</body>
+</html>
