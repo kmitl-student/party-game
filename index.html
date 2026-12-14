@@ -99,6 +99,39 @@ button:active{transform:translateY(1px)}
 #fx li button{min-height:36px;padding:4px 12px;font-size:14px;background:rgba(255,255,255,.18)}
 #fx .lab{font-size:13px;color:var(--mute);margin:10px 0 4px}
 #fx .tip{font-size:13px;color:var(--mute);margin:10px 0 0}
+.linkbtn{width:100%;margin-top:10px;background:rgba(255,255,255,.08)}
+#edit{max-width:760px;margin:0 auto;padding:0 14px 110px}
+.ehead{position:sticky;top:0;z-index:5;background:var(--bg2);margin:0 -14px;padding:10px 14px;display:grid;gap:8px;box-shadow:0 6px 14px rgba(0,0,0,.25)}
+.ehead .row{align-items:center}
+.ehead h2{font-size:22px;flex:1}
+.ehead input{font-size:16px;padding:10px 14px;border-radius:12px;border:0;background:#fff;color:var(--cink);min-height:44px;width:100%}
+.flt{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.flt button{flex:none;min-height:38px;padding:6px 12px;font-size:14px;border-radius:999px}
+.flt button[aria-pressed=true]{background:var(--acc);color:var(--cink)}
+.legend{font-size:13px;color:var(--mute);margin:10px 0}
+.erow{background:#fff;color:var(--cink);border-radius:16px;padding:12px 14px;margin-top:10px;border-left:6px solid var(--s,#c8102e)}
+.erow.s-game{--s:var(--blue)}.erow.s-dare{--s:var(--orange)}.erow.s-spec{--s:var(--blk)}
+.erow.off{opacity:.5}
+.erow.off b{text-decoration:line-through}
+.erow .meta{font-size:13px;color:#7a6a6d}
+.erow .meta i{font-style:normal;background:#fff1b8;border-radius:6px;padding:0 6px;margin-left:4px;color:#5b4a00}
+.erow b{font:500 18px Mitr,sans-serif;display:block;margin:2px 0}
+.erow p{margin:0;white-space:pre-line;font-size:15px}
+.erow .nt{margin-top:6px;font-size:14px;color:#9a3412}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.acts button{min-height:38px;padding:4px 12px;font-size:14px;background:#f1e9e7;color:var(--cink)}
+.acts button.pri{background:var(--blk);color:#fff}
+.ef{display:grid;gap:8px;margin-top:10px}
+.ef label{font-size:13px;color:#7a6a6d;display:grid;gap:4px}
+.ef input,.ef textarea,.ef select{font:inherit;font-size:16px;padding:8px 10px;border-radius:10px;border:1px solid #d9c9c6;background:#faf6f5;color:var(--cink);width:100%}
+.ef textarea{min-height:90px;resize:vertical}
+.tagz{display:flex;flex-wrap:wrap;gap:6px}
+.tagz button{min-height:34px;padding:2px 10px;font-size:13px;background:#fff1b8;color:#5b4a00;border-radius:999px}
+.ebar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--bg2);padding:10px 14px calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px;align-items:center;justify-content:center;box-shadow:0 -6px 14px rgba(0,0,0,.3)}
+.ebar span{font-size:14px;color:var(--mute)}
+.ebar .go{width:auto;flex:1;max-width:360px;font-size:17px;min-height:50px;margin:0}
+#exp textarea{width:100%;min-height:220px;font:14px/1.5 "IBM Plex Sans Thai",sans-serif;border:1px solid #ddd;border-radius:10px;padding:8px}
+#exp{max-width:min(92vw,520px)}
 dialog{border:0;border-radius:20px;background:#fff;color:var(--cink);padding:20px;max-width:340px}
 dialog::backdrop{background:rgba(0,0,0,.6)}
 dialog h3{font-size:22px;margin-bottom:8px}
@@ -144,6 +177,7 @@ dialog button.warn{background:var(--red);color:#fff}
 
   <button class="go" id="start">สับไพ่ เริ่มเลย</button>
   <button class="ghost hide" id="resume">เล่นต่อจากเกมเดิม</button>
+  <button class="linkbtn" id="openEdit">ดู / แก้การ์ดทั้งหมด</button>
   <p class="note" style="text-align:center">ทุกคำสั่งให้ดื่ม จะดื่มน้ำเปล่าแทนก็ได้ และคำท้าข้อไหนไม่โอเคก็ดื่มข้ามได้เสมอ</p>
 </section>
 
@@ -166,6 +200,25 @@ dialog button.warn{background:var(--red);color:#fff}
     <aside id="fx"></aside>
   </main>
 </section>
+
+<section id="edit" class="hide">
+  <div class="ehead">
+    <div class="row"><button id="eback">กลับ</button><h2>การ์ดทั้งหมด</h2><span id="ecount" class="note" style="margin:0"></span></div>
+    <input id="eq" type="search" placeholder="ค้นหาคำในการ์ด" aria-label="ค้นหาการ์ด">
+    <div class="flt" id="etab"></div>
+    <div class="flt" id="eflt"></div>
+  </div>
+  <p class="legend" id="elegend"></p>
+  <div id="elist"></div>
+</section>
+<div class="ebar hide" id="ebar"><span id="ecnt">ยังไม่ได้แก้</span><button class="go" id="eexp">คัดลอกส่งให้ Claude</button></div>
+
+<dialog id="exp">
+  <h3>รายการที่แก้</h3>
+  <p class="note" style="color:#555">กดคัดลอกแล้ววางในแชทกับ Claude ได้เลย</p>
+  <textarea id="exptx" readonly></textarea>
+  <div class="row"><button id="expclose">ปิด</button><button id="expcopy" class="warn">คัดลอก</button></div>
+</dialog>
 
 <dialog id="dlg">
   <h3>เมนู</h3>
@@ -348,6 +401,15 @@ const RULES=['ห้ามพูดคำหยาบ','ห้ามชี้น
 const SEATS=['คนทางซ้าย','คนทางขวา','คนที่นั่งตรงข้าม','คนที่ 2 ทางซ้าย','คนที่ 2 ทางขวา'];
 let lastRand='';
 const KEY='pg-cards-v1';
+let ED={c:{},l:{},add:[],uid:0};
+try{const v=JSON.parse(localStorage.getItem('pg-cards-v1-edits'));if(v&&v.c)ED=Object.assign(ED,v)}catch(e){}
+const saveED=()=>{try{localStorage.setItem('pg-cards-v1-edits',JSON.stringify(ED))}catch(e){}};
+const ckey=c=>c[0]+'|'+c[1]+'|'+c[3];
+const LISTS={CAT:CAT.map(x=>[1,x]),NH,ML,Q,WYR};
+const LNAME={CAT:'หมวดคำ',NH:'ใครเคย...',ML:'ใครน่าจะ...',Q:'คำถามจริงหรือดื่ม',WYR:'ถ้าเลือกได้'};
+function eff(i){const c=POOL[i],e=ED.c[ckey(c)];return e?[c[0],c[1],c[2],e.ti||c[3],e.tx||c[4],c[5],c[6],!!e.off]:c}
+function addCard(a){return [a.k,a.l,2,a.ti,a.tx,null,a.v||null,!!a.off]}
+function getList(n){return LISTS[n].map(x=>{const e=ED.l[n+'|'+x[1]];return e?(e.off?null:[x[0],e.tx||x[1]]):x}).filter(Boolean)}
 let S=null, hist=[];
 let setup={players:[],level:1};
 try{const v=JSON.parse(localStorage.getItem(KEY+'-setup'));if(v&&Array.isArray(v.players))setup=v}catch(e){}
@@ -367,7 +429,9 @@ function buildDeck(level,venue){
   venue=venue||'home';
   const bag=[];
   const BASE=['drink','give','all','game','rule','item'];
-  POOL.forEach((c,i)=>{
+  const all=POOL.map((c,i)=>[eff(i),i]).concat(ED.add.map(a=>[addCard(a),1000+a.id]));
+  all.forEach(([c,i])=>{
+    if(c[7])return;
     const v=c[6];
     if(venue==='pub'&&(v==='c'||NOPUB.has(c[3])))return;
     if(venue==='chill'&&(v==='p'||NOCHILL.has(c[3])))return;
@@ -378,6 +442,7 @@ function buildDeck(level,venue){
     if(w&&v&&v[0]===venue[0])w++;
     for(let k=0;k<w;k++)bag.push(i);
   });
+  if(!bag.length)POOL.forEach((c,i)=>bag.push(i));
   const out=[];
   while(out.length<48)out.push(...shuffle(bag.slice()));
   out.length=48;
@@ -393,7 +458,9 @@ $('#resume').addEventListener('click',()=>{hist=[];show('game')});
 function show(w){
   $('#setup').classList.toggle('hide',w!=='setup');
   $('#game').classList.toggle('hide',w!=='game');
-  if(w==='game')render(false);else drawSetup();
+  $('#edit').classList.toggle('hide',w!=='edit');
+  $('#ebar').classList.toggle('hide',w!=='edit');
+  if(w==='game')render(false);else if(w==='edit')renderEdit();else drawSetup();
   scrollTo(0,0);
 }
 
@@ -404,7 +471,7 @@ function fill(text,me){
   const n=S.players.length,lv=S.level;
   const others=named()?S.players.filter(p=>p!==me):[];
   const who=v=>`<b>${esc(v)}</b>`;
-  const lst=a=>{const e=a.filter(x=>lv===4?x[0]===9:x[0]<=lv);return (e.length?pick(e):a[0])[1]};
+  const lst=a=>{const e=a.filter(x=>lv===4?x[0]===9:x[0]<=lv);return (e.length?pick(e):a[0]||[0,'...'])[1]};
   const r1=others.length?pick(others):pick(SEATS);
   const r2=others.length>1?pick(others.filter(x=>x!==r1)):pick(SEATS.filter(x=>x!==r1));
   lastRand=r1;
@@ -415,11 +482,11 @@ function fill(text,me){
   t=lazy(t,'{prev}',()=>who(n>1?nm(S.t-1):'คนทางขวา'));
   t=lazy(t,'{rand2}',()=>who(r2));
   t=lazy(t,'{rand}',()=>who(r1));
-  t=lazy(t,'{cat}',()=>`<em>${esc(pick(CAT))}</em>`);
-  t=lazy(t,'{nh}',()=>`<em>${esc(lst(NH))}</em>`);
-  t=lazy(t,'{ml}',()=>`<em>${esc(lst(ML))}</em>`);
-  t=lazy(t,'{wyr}',()=>`<em>${esc(lst(WYR))}</em>`);
-  t=lazy(t,'{q}',()=>`<em>${esc(lst(Q))}</em>`);
+  t=lazy(t,'{cat}',()=>`<em>${esc((pick(getList('CAT'))||[0,'อะไรก็ได้'])[1])}</em>`);
+  t=lazy(t,'{nh}',()=>`<em>${esc(lst(getList('NH')))}</em>`);
+  t=lazy(t,'{ml}',()=>`<em>${esc(lst(getList('ML')))}</em>`);
+  t=lazy(t,'{wyr}',()=>`<em>${esc(lst(getList('WYR')))}</em>`);
+  t=lazy(t,'{q}',()=>`<em>${esc(lst(getList('Q')))}</em>`);
   return t;
 }
 function draw(){
@@ -434,7 +501,9 @@ function draw(){
       ?{k:'king',ti:`แก้วราชา ${S.kings}/4`,tx:fill('{me} รินเครื่องดื่มของตัวเองลงแก้วกลางนิดหนึ่ง\nใครจั่วแก้วราชาใบที่ 4 ต้องดื่มแก้วกลางทั้งหมด',me)}
       :{k:'king',ti:'แก้วราชาใบสุดท้าย!',tx:fill('{me} ดื่มแก้วกลางให้หมด!',me)};
   }else{
-    const p=POOL[ref];
+    let p=null;
+    if(ref>=1000){const a=ED.add.find(a=>a.id===ref-1000);if(a)p=addCard(a)}else if(POOL[ref])p=eff(ref);
+    if(!p){hist.pop();S.idx;return draw()}
     c={k:p[0],ti:p[3],tx:fill(p[4],me),x:p[5],love:p[1]===9};
     if(c.k==='role')S.roles[c.x]=me;
     if(c.k==='item')S.items.push({id:++S.uid,o:me,n:c.x});
@@ -512,6 +581,114 @@ $('#fx').addEventListener('click',e=>{
 $('#menu').addEventListener('click',()=>$('#dlg').showModal());
 $('#dno').addEventListener('click',()=>$('#dlg').close());
 $('#dyes').addEventListener('click',()=>{$('#dlg').close();show('setup')});
+
+/* ---------- editor ---------- */
+const LV={1:'สุภาพ',2:'กลาง',3:'แรง',9:'จีบ'},VN={p:'ผับ',c:'ร้านชิว'};
+const TAGS=[['{me}','[คนเปิด]'],['{rand2}','[คนสุ่ม2]'],['{rand}','[คนสุ่ม]'],['{next}','[คนซ้าย]'],['{prev}','[คนขวา]'],['{cat}','[หมวดสุ่ม]'],['{nh}','[ใครเคยสุ่ม]'],['{ml}','[ใครน่าจะสุ่ม]'],['{q}','[คำถามสุ่ม]'],['{wyr}','[ตัวเลือกสุ่ม]']];
+const toF=t=>TAGS.reduce((a,[k,v])=>a.replaceAll(k,v),t);
+const fromF=t=>TAGS.reduce((a,[k,v])=>a.replaceAll(v,k),t);
+const NEWK={drink:'ดื่ม',give:'แจก',all:'ทั้งวง',game:'มินิเกม',vote:'โหวต',truth:'คำถาม',dare:'คำท้า'};
+let ET={tab:'cards',f:'all',q:'',open:null};
+function rowsData(){
+  if(ET.tab==='lists'){
+    return Object.keys(LISTS).flatMap(n=>LISTS[n].map(x=>{const id='l:'+n+'|'+x[1],e=ED.l[n+'|'+x[1]];
+      return {id,kind:'list',list:n,l:x[0],ti:LNAME[n],tx:e&&e.tx||x[1],orig:x[1],off:!!(e&&e.off),note:e&&e.note||'',edited:!!e,suit:'spec'}}));
+  }
+  const a=POOL.map((c,i)=>{const e=ED.c[ckey(c)]||null;return {id:'c:'+ckey(c),kind:c[0],l:c[1],v:c[6],ti:e&&e.ti||c[3],tx:e&&e.tx||c[4],orig:c[3]+' — '+c[4],off:!!(e&&e.off),note:e&&e.note||'',edited:!!e,suit:SUIT[c[0]]}});
+  return a.concat(ED.add.map(x=>({id:'a:'+x.id,kind:x.k,l:x.l,v:x.v,ti:x.ti,tx:x.tx,off:!!x.off,note:x.note||'',edited:true,isNew:true,suit:SUIT[x.k]})));
+}
+function passF(r){
+  const f=ET.f;
+  if(f==='edited'&&!r.edited)return false;
+  if(['1','2','3','9'].includes(f)&&String(r.l)!==f)return false;
+  if((f==='p'||f==='c')&&r.v!==f)return false;
+  if(ET.q){const q=ET.q.toLowerCase();if(!(r.ti+' '+toF(r.tx)).toLowerCase().includes(q))return false}
+  return true;
+}
+function editForm(r){
+  const isList=r.kind==='list';
+  return `<form class="ef" data-id="${esc(r.id)}">
+    ${isList?'':`<label>ชื่อการ์ด<input name="ti" maxlength="40" value="${esc(r.ti)}"></label>`}
+    ${r.isNew?`<label>ประเภท<select name="k">${Object.entries(NEWK).map(([k,v])=>`<option value="${k}"${k===r.kind?' selected':''}>${v}</option>`).join('')}</select></label>
+      <label>ระดับ<select name="l">${Object.entries(LV).map(([k,v])=>`<option value="${k}"${+k===r.l?' selected':''}>${v}</option>`).join('')}</select></label>
+      <label>ที่เล่น<select name="v"><option value="">ทุกที่</option><option value="p"${r.v==='p'?' selected':''}>ผับ</option><option value="c"${r.v==='c'?' selected':''}>ร้านชิว</option></select></label>`:''}
+    <label>${isList?'ข้อความ':'คำสั่งบนการ์ด'}<textarea name="tx" maxlength="240">${esc(toF(r.tx))}</textarea></label>
+    ${isList?'':`<div class="tagz">${TAGS.slice(0,5).map(t=>`<button type="button" data-tag="${esc(t[1])}">${esc(t[1])}</button>`).join('')}</div>`}
+    <label>โน้ตถึง Claude (ไม่บังคับ) เช่น "อยากให้แรงกว่านี้"<input name="note" maxlength="160" value="${esc(r.note)}"></label>
+    <div class="acts"><button class="pri">บันทึก</button><button type="button" data-a="cancel">ยกเลิก</button></div>
+  </form>`;
+}
+function renderEdit(){
+  const tabs=[['cards','การ์ด'],['lists','ข้อความสุ่มในการ์ด']];
+  $('#etab').innerHTML=tabs.map(([k,v])=>`<button data-tab="${k}" aria-pressed="${ET.tab===k}">${v}</button>`).join('')+(ET.tab==='cards'?'<button data-a="new">+ เพิ่มการ์ดใหม่</button>':'');
+  const fl=[['all','ทั้งหมด'],['1','สุภาพ'],['2','กลาง'],['3','แรง'],['9','จีบ']].concat(ET.tab==='cards'?[['p','ผับ'],['c','ร้านชิว']]:[]).concat([['edited','ที่แก้แล้ว']]);
+  $('#eflt').innerHTML=fl.map(([k,v])=>`<button data-f="${k}" aria-pressed="${ET.f===k}">${v}</button>`).join('');
+  $('#elegend').textContent=ET.tab==='cards'
+    ?'[คนเปิด] = คนที่เปิดไพ่ · [คนสุ่ม] = แอปสุ่มคนทางซ้าย ขวา หรือตรงข้ามให้ · [คนซ้าย] [คนขวา] = คนข้าง ๆ · ข้อความในวงเล็บ [..สุ่ม] แอปจะสุ่มมาใส่จากแท็บ "ข้อความสุ่มในการ์ด"'
+    :'ข้อความพวกนี้แอปจะสุ่มไปใส่ในการ์ด เช่น หมวดคำ, ใครเคย..., คำถามจริงหรือดื่ม';
+  const rows=rowsData().filter(passF);
+  $('#ecount').textContent=rows.length+' รายการ';
+  $('#elist').innerHTML=rows.map(r=>{
+    const meta=r.kind==='list'?`${esc(LNAME[r.list])} · ${LV[r.l]||'ทุกระดับ'}`:`${esc(r.isNew?NEWK[r.kind]:LABEL[r.kind])} · ${LV[r.l]}${r.v?' · '+VN[r.v]:''}`;
+    const tag=r.isNew?'<i>ใหม่</i>':r.off?'<i>ปิดอยู่</i>':r.edited?'<i>แก้แล้ว</i>':'';
+    return `<div class="erow s-${r.suit}${r.off?' off':''}" data-id="${esc(r.id)}"><div class="meta">${meta}${tag}</div>
+      ${r.kind==='list'?'':`<b>${esc(r.ti)}</b>`}<p>${esc(toF(r.tx))}</p>${r.note?`<div class="nt">โน้ต: ${esc(r.note)}</div>`:''}
+      ${ET.open===r.id?editForm(r):`<div class="acts"><button data-a="edit">แก้</button><button data-a="off">${r.off?'เปิดใบนี้':'ปิดใบนี้'}</button>${r.edited?`<button data-a="reset">${r.isNew?'ลบ':'คืนค่าเดิม'}</button>`:''}</div>`}</div>`;
+  }).join('')||'<p class="legend">ไม่มีรายการตรงกับตัวกรอง</p>';
+  const n=Object.keys(ED.c).length+Object.keys(ED.l).length+ED.add.length;
+  $('#ecnt').textContent=n?`แก้ไว้ ${n} รายการ`:'ยังไม่ได้แก้';
+}
+function edObj(id,make){
+  const [t,rest]=[id.slice(0,2),id.slice(2)];
+  if(t==='a:')return ED.add.find(a=>a.id===+rest);
+  const store=t==='c:'?ED.c:ED.l;
+  if(!store[rest]&&make)store[rest]={};
+  return store[rest];
+}
+function cleanup(id){const t=id.slice(0,2),k=id.slice(2);if(t==='a:')return;const st=t==='c:'?ED.c:ED.l,o=st[k];if(o&&!o.off&&!o.ti&&!o.tx&&!o.note)delete st[k]}
+function origOf(id){const t=id.slice(0,2),k=id.slice(2);if(t==='c:'){const c=POOL.find(c=>ckey(c)===k);return {ti:c[3],tx:c[4]}}if(t==='l:'){return {tx:k.slice(k.indexOf('|')+1)}}return {}}
+$('#edit').addEventListener('click',e=>{
+  const tb=e.target.closest('[data-tab]'),fb=e.target.closest('[data-f]'),tg=e.target.closest('[data-tag]'),ab=e.target.closest('[data-a]');
+  if(tb){ET.tab=tb.dataset.tab;ET.f='all';ET.open=null;renderEdit();return}
+  if(fb){ET.f=fb.dataset.f;renderEdit();return}
+  if(tg){const ta=tg.closest('form').querySelector('textarea');const p=ta.selectionStart??ta.value.length;ta.value=ta.value.slice(0,p)+tg.dataset.tag+ta.value.slice(ta.selectionEnd??p);ta.focus();return}
+  if(!ab)return;
+  const a=ab.dataset.a,row=ab.closest('.erow'),id=row&&row.dataset.id;
+  if(a==='new'){const x={id:++ED.uid,k:'dare',l:1,v:null,ti:'การ์ดใหม่',tx:'{me} ...'};ED.add.push(x);saveED();ET.f='all';ET.q='';$('#eq').value='';ET.open='a:'+x.id;renderEdit();const el=document.querySelector(`[data-id="a:${x.id}"]`);if(el)el.scrollIntoView({block:'center'});return}
+  if(a==='edit'){ET.open=id;renderEdit();return}
+  if(a==='cancel'){ET.open=null;renderEdit();return}
+  if(a==='off'){const o=edObj(id,true);o.off=!o.off;cleanup(id);saveED();renderEdit();return}
+  if(a==='reset'){const t=id.slice(0,2),k=id.slice(2);if(t==='a:')ED.add=ED.add.filter(x=>x.id!==+k);else delete (t==='c:'?ED.c:ED.l)[k];saveED();renderEdit();return}
+});
+$('#edit').addEventListener('submit',e=>{
+  e.preventDefault();const fm=e.target,id=fm.dataset.id,o=edObj(id,true),orig=origOf(id),g=n=>fm.elements[n]?fm.elements[n].value.trim():undefined;
+  const ti=g('ti'),tx=g('tx')!==undefined?fromF(g('tx')):undefined,note=g('note');
+  if(id.startsWith('a:')){o.ti=ti||'การ์ดใหม่';o.tx=tx||'';o.k=g('k');o.l=+g('l');o.v=g('v')||null;o.note=note}
+  else{
+    if(ti!==undefined){if(ti&&ti!==orig.ti)o.ti=ti;else delete o.ti}
+    if(tx&&tx!==orig.tx)o.tx=tx;else delete o.tx;
+    if(note)o.note=note;else delete o.note;
+    cleanup(id);
+  }
+  ET.open=null;saveED();renderEdit();
+});
+$('#eq').addEventListener('input',e=>{ET.q=e.target.value.trim();renderEdit()});
+function exportText(){
+  const out=[];let i=0;
+  POOL.forEach(c=>{const e=ED.c[ckey(c)];if(!e)return;const head=`${++i}. ${c[3]} (${LABEL[c[0]]} · ${LV[c[1]]}${c[6]?' · '+VN[c[6]]:''})`;
+    if(e.off)out.push(head+'\n   → ไม่เอาใบนี้');
+    else{let t=head+'\n   เดิม: '+toF(c[4]).replace(/\n/g,' / ');if(e.ti||e.tx)t+='\n   ใหม่: '+(e.ti||c[3])+' — '+toF(e.tx||c[4]).replace(/\n/g,' / ');out.push(t)}
+    if(e.note)out[out.length-1]+='\n   โน้ต: '+e.note;});
+  Object.entries(ED.l).forEach(([k,e])=>{const [n,...r]=k.split('|');const head=`${++i}. ข้อความสุ่ม "${LNAME[n]}": ${r.join('|')}`;
+    let t=head+(e.off?'\n   → ไม่เอาข้อนี้':e.tx?'\n   ใหม่: '+e.tx:'');if(e.note)t+='\n   โน้ต: '+e.note;out.push(t)});
+  ED.add.forEach(a=>{let t=`${++i}. การ์ดใหม่: ${a.ti} (${NEWK[a.k]} · ${LV[a.l]}${a.v?' · '+VN[a.v]:''})\n   ${toF(a.tx).replace(/\n/g,' / ')}`;if(a.off)t+='\n   (ปิดไว้)';if(a.note)t+='\n   โน้ต: '+a.note;out.push(t)});
+  return out.length?'ช่วยแก้การ์ดไพ่วงเหล้าตามนี้หน่อย\n\n'+out.join('\n\n'):'ยังไม่ได้แก้การ์ดใบไหน';
+}
+$('#eexp').addEventListener('click',()=>{$('#exptx').value=exportText();$('#exp').showModal()});
+$('#expclose').addEventListener('click',()=>$('#exp').close());
+$('#expcopy').addEventListener('click',async()=>{const b=$('#expcopy');try{await navigator.clipboard.writeText($('#exptx').value);b.textContent='คัดลอกแล้ว'}catch(e){$('#exptx').select();b.textContent='กดค้างที่ข้อความเพื่อคัดลอก'}setTimeout(()=>b.textContent='คัดลอก',2500)});
+$('#openEdit').addEventListener('click',()=>show('edit'));
+$('#eback').addEventListener('click',()=>show('setup'));
 
 show(S&&S.deck&&S.idx>0&&S.idx<S.deck.length?'game':'setup');
 }
