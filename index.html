@@ -64,7 +64,7 @@ button:active{transform:translateY(1px)}
 .card.in{animation:deal .35s cubic-bezier(.2,.8,.3,1.2)}
 @keyframes deal{from{transform:translateY(40px) rotate(-8deg) scale(.88);opacity:0}}
 @media(prefers-reduced-motion:reduce){.card.in{animation:none}}
-.card.back{background:var(--red) repeating-linear-gradient(45deg,transparent 0 14px,rgba(255,255,255,.13) 14px 16px),var(--red);background-blend-mode:normal;border:10px solid #fff;display:grid;place-items:center;grid-template-rows:1fr}
+.card.back{background:repeating-linear-gradient(45deg,transparent 0 14px,rgba(255,255,255,.13) 14px 16px),var(--red);border:10px solid #fff;display:grid;place-items:center;grid-template-rows:1fr}
 .back .mark{background:#fff;color:var(--red);border-radius:16px;padding:16px 18px;text-align:center}
 .back .mark b{display:block;font:600 26px Mitr,sans-serif}
 .back .mark span{font-size:14px;color:#6b2a33}
@@ -116,17 +116,7 @@ dialog button.warn{background:var(--red);color:#fff}
       </g>
     </svg>
     <h1>ไพ่วงเหล้า</h1>
-    <p>ส่งมือถือวนในวง จั่วทีละใบ แล้วทำตามที่ไพ่สั่ง</p>
-  </div>
-
-  <div class="panel">
-    <h3>ใครอยู่ในวงบ้าง</h3>
-    <form class="row" id="addf">
-      <input id="pname" maxlength="20" placeholder="พิมพ์ชื่อ แล้วกดเพิ่ม" autocomplete="off" aria-label="ชื่อผู้เล่น">
-      <button type="submit">เพิ่ม</button>
-    </form>
-    <div class="chips" id="plist"></div>
-    <p class="note">ใส่ชื่อเรียงตามที่นั่งในวง ไพ่จะเรียกชื่อคนจั่วกับคนข้าง ๆ ให้ หรือจะไม่ใส่ชื่อเลยก็เล่นได้</p>
+    <p>วางมือถือกลางวง ผลัดกันกดเปิดไพ่ทีละใบ แล้วทำตามที่ไพ่สั่ง</p>
   </div>
 
   <div class="panel">
@@ -243,21 +233,14 @@ const KEY='pg-cards-v1';
 let S=null, hist=[];
 let setup={players:[],level:1};
 try{const v=JSON.parse(localStorage.getItem(KEY+'-setup'));if(v&&Array.isArray(v.players))setup=v}catch(e){}
-try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
+try{S=JSON.parse(localStorage.getItem(KEY));if(S)S.players=[]}catch(e){S=null}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(KEY+'-setup',JSON.stringify(setup))}catch(e){}};
 
 /* ---------- setup ---------- */
 function drawSetup(){
-  $('#plist').innerHTML=setup.players.map((p,i)=>`<span class="chip">${esc(p)}<button data-i="${i}" aria-label="ลบ ${esc(p)}">×</button></span>`).join('');
   document.querySelectorAll('#lvl button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.l===setup.level));
   $('#resume').classList.toggle('hide',!(S&&S.deck&&S.idx<S.deck.length));
 }
-$('#addf').addEventListener('submit',e=>{
-  e.preventDefault();const v=$('#pname').value.trim();
-  if(v&&!setup.players.includes(v)){setup.players.push(v);save()}
-  $('#pname').value='';$('#pname').focus();drawSetup();
-});
-$('#plist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setup.players.splice(+b.dataset.i,1);save();drawSetup()});
 $('#lvl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setup.level=+b.dataset.l;save();drawSetup()});
 
 function buildDeck(level){
@@ -270,9 +253,7 @@ function buildDeck(level){
   return shuffle(out);
 }
 $('#start').addEventListener('click',()=>{
-  const pn=$('#pname').value.trim();
-  if(pn&&!setup.players.includes(pn)){setup.players.push(pn);$('#pname').value=''}
-  S={players:setup.players.slice(),level:setup.level,deck:buildDeck(setup.level),idx:0,t:0,kings:0,cur:null,rules:[],roles:{},items:[],mates:[],uid:0};
+  S={players:[],level:setup.level,deck:buildDeck(setup.level),idx:0,t:0,kings:0,cur:null,rules:[],roles:{},items:[],mates:[],uid:0};
   hist=[];save();show('game');
 });
 $('#resume').addEventListener('click',()=>{hist=[];show('game')});
@@ -291,16 +272,18 @@ function fill(text,me){
   const n=S.players.length,lv=S.level;
   const others=named()?S.players.filter(p=>p!==me):[];
   const who=v=>`<b>${esc(v)}</b>`;
-  const lst=a=>pick(a.filter(x=>x[0]<=lv))[1];
-  return esc(text)
-    .replaceAll('{me}',who(named()?me:'คุณ'))
-    .replaceAll('{next}',who(n>1?nm(S.t+1):'คนทางซ้าย'))
-    .replaceAll('{prev}',who(n>1?nm(S.t-1):'คนทางขวา'))
-    .replaceAll('{rand}',who(others.length?pick(others):'ใครก็ได้ 1 คน'))
-    .replaceAll('{cat}',`<em>${esc(pick(CAT))}</em>`)
-    .replaceAll('{nh}',`<em>${esc(lst(NH))}</em>`)
-    .replaceAll('{ml}',`<em>${esc(lst(ML))}</em>`)
-    .replaceAll('{q}',`<em>${esc(lst(Q))}</em>`);
+  const lst=a=>{const e=a.filter(x=>x[0]<=lv);return (e.length?pick(e):a[0])[1]};
+  const lazy=(t,k,f)=>t.includes(k)?t.replaceAll(k,f()):t;
+  let t=esc(text);
+  t=lazy(t,'{me}',()=>who(named()?me:'คุณ'));
+  t=lazy(t,'{next}',()=>who(n>1?nm(S.t+1):'คนทางซ้าย'));
+  t=lazy(t,'{prev}',()=>who(n>1?nm(S.t-1):'คนทางขวา'));
+  t=lazy(t,'{rand}',()=>who(others.length?pick(others):'คนที่คุณเลือก'));
+  t=lazy(t,'{cat}',()=>`<em>${esc(pick(CAT))}</em>`);
+  t=lazy(t,'{nh}',()=>`<em>${esc(lst(NH))}</em>`);
+  t=lazy(t,'{ml}',()=>`<em>${esc(lst(ML))}</em>`);
+  t=lazy(t,'{q}',()=>`<em>${esc(lst(Q))}</em>`);
+  return t;
 }
 function draw(){
   if(S.idx>=S.deck.length){S.deck=buildDeck(S.level);S.idx=0;S.kings=0;S.cur=null;save();render(false);return}
@@ -335,7 +318,7 @@ function cardHTML(c){
   if(c.open&&c.k==='rule')ex=`<div class="extra"><form class="row" id="rulef"><input id="rulein" maxlength="60" placeholder="พิมพ์กฎใหม่" aria-label="กฎใหม่"><button>ใช้กฎนี้</button></form><div class="sugg">${RULES.map(r=>`<button type="button" data-r="${esc(r)}">${esc(r)}</button>`).join('')}</div></div>`;
   if(c.open&&c.k==='mate'){
     const others=S.players.filter(p=>p!==c.me);
-    ex=others.length?`<div class="sugg">${others.map(p=>`<button type="button" data-m="${esc(p)}">${esc(p)}</button>`).join('')}</div>`:`<div class="sugg"><button type="button" data-m="คู่ที่เลือก">จับคู่แล้ว</button></div>`;
+    ex=others.length?`<div class="sugg">${others.map(p=>`<button type="button" data-m="${esc(p)}">${esc(p)}</button>`).join('')}</div>`:`<div class="sugg"><button type="button" data-m="คู่ที่เลือก">เลือกคู่แล้ว</button></div>`;
   }
   if(c.note)ex=`<div class="done">${esc(c.note)}</div>`;
   return `<div class="card s-${s}"><div class="corner">${ICON[s]}<span>${LABEL[c.k]}</span></div>
@@ -349,7 +332,7 @@ function render(anim){
   $('#stage').classList.toggle('empty',left===0);
   $('#stage').innerHTML=S.cur?cardHTML(S.cur):`<div class="card back"><div class="mark"><b>ไพ่วงเหล้า</b><span>แตะเพื่อจั่วใบแรก</span></div></div>`;
   if(anim)$('#stage .card').classList.add('in');
-  $('#turn').innerHTML=left===0?'ไพ่หมดสำรับแล้ว!':named()?`ตาของ <b>${esc(nm(S.t))}</b>`:'ส่งมือถือให้คนถัดไป';
+  $('#turn').innerHTML=left===0?'ไพ่หมดสำรับแล้ว!':named()?`ตาของ <b>${esc(nm(S.t))}</b>`:`ตาคนถัดไป เปิดใบที่ ${S.idx+1}`;
   $('#draw').textContent=left===0?'สับไพ่ใหม่':'จั่วไพ่';
   $('#undo').disabled=!hist.length;
   renderFx();
