@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ทายสิ! เกม 2 คน</title>
+<meta name="claude:search" content="เกมทายสำหรับเล่นสองคนบนมือถือเครื่องเดียว ไว้แก้เบื่อตอนไปเที่ยว มีเกมทายสีจากความจำ แข่งหาช่องสีที่ต่างแบบแบ่งจอครึ่งบนครึ่งล่าง กดหยุดเวลาให้ใกล้สิบวินาที และเกมใจตรงกันไหมที่แอบเลือกพร้อมกัน แนวเกมทายสีแบบใน TikTok หน้าตาสดใส กดน้อย">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@500;600&family=IBM+Plex+Sans+Thai:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--ink:light-dark(#141414,#f4f4f4);--mute:light-dark(#6b6b6b,#a8a8a8);--soft:light-dark(#f2f0ec,#232323);--a:#2563eb;--b:#f97316;--pink:#ec4899;--vio:#7c3aed}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans Thai",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;user-select:none}
+h1,h2,h3,.disp{font-family:Mitr,"IBM Plex Sans Thai",sans-serif;font-weight:600;line-height:1.08;margin:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:16px;min-height:48px;padding:10px 18px;background:var(--soft)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+button:active{transform:scale(.97)}
+.big{width:100%;min-height:64px;font:600 22px Mitr,sans-serif;background:var(--ink);color:var(--bg)}
+.screen{min-height:100svh;display:none;flex-direction:column;padding:max(18px,env(safe-area-inset-top)) 18px max(18px,env(safe-area-inset-bottom))}
+.screen.on{display:flex}
+.wrap{max-width:560px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:16px;flex:1}
+.top{display:flex;align-items:center;gap:10px}
+.top h2{font-size:22px;flex:1}
+.back{min-height:44px;padding:6px 14px}
+
+/* home */
+.hero{display:grid;gap:4px;padding-top:6px}
+.hero h1{font-size:clamp(44px,13vw,64px)}
+.hero h1 span{background:linear-gradient(90deg,#ef4444,#f59e0b,#22c55e,#06b6d4,#6366f1,#ec4899);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{margin:0;color:var(--mute);font-size:17px}
+.players{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px}
+.pl{border-radius:18px;padding:10px 12px;color:#fff;display:grid;gap:2px}
+.pl input{background:transparent;border:0;color:#fff;font:600 20px Mitr,sans-serif;width:100%;padding:0;outline:0}
+.pl small{opacity:.85;font-size:13px}
+.pl.a{background:var(--a)}.pl.b{background:var(--b);text-align:right}.pl.b input{text-align:right}
+.score{font:600 30px Mitr,sans-serif;text-align:center;line-height:1}
+.score small{display:block;font:400 12px "IBM Plex Sans Thai";color:var(--mute);margin-top:4px}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.mode{min-height:150px;border-radius:24px;padding:16px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;color:#fff;position:relative;overflow:hidden}
+.mode b{font:600 22px Mitr,sans-serif;line-height:1.1}
+.mode span{font-size:14px;opacity:.9;line-height:1.35}
+.mode .art{position:absolute;right:-10px;top:-10px;width:86px;height:86px;opacity:.95}
+.m-color{background:conic-gradient(from 200deg at 80% 10%,#ef4444,#f59e0b,#22c55e,#06b6d4,#6366f1,#ec4899,#ef4444);}
+.m-color::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,rgba(0,0,0,.55))}
+.m-color>*{position:relative;z-index:1}
+.m-odd{background:var(--vio)}.m-stop{background:#141414}.m-sync{background:var(--pink)}
+:root[data-theme=dark] .m-stop{background:#2d2d2d}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .m-stop{background:#2d2d2d}}
+.foot{color:var(--mute);font-size:14px;text-align:center;margin-top:auto}
+
+/* turn banner */
+.turn{border-radius:20px;padding:16px;color:#fff;display:grid;gap:4px;text-align:center}
+.turn h3{font-size:28px}
+.turn.a{background:var(--a)}.turn.b{background:var(--b)}
+.dots{display:flex;gap:6px;justify-content:center}
+.dots i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.4)}
+.dots i.on{background:#fff}
+.center{flex:1;display:grid;place-items:center;text-align:center;gap:10px}
+
+/* color game */
+.swatch{position:fixed;inset:0;z-index:5;display:grid;place-items:center;color:#fff;text-align:center}
+.swatch .cd{font:600 96px Mitr,sans-serif;text-shadow:0 2px 20px rgba(0,0,0,.25)}
+.swatch .bar{position:absolute;left:0;bottom:0;height:10px;background:rgba(255,255,255,.85);animation:shrink 3s linear forwards}
+@keyframes shrink{from{width:100%}to{width:0}}
+.pick{position:relative;border-radius:22px;overflow:hidden;touch-action:none;box-shadow:0 0 0 1px rgba(0,0,0,.08)}
+.pick canvas{display:block;width:100%;height:min(46svh,360px)}
+.pick .mk{position:absolute;width:34px;height:34px;border-radius:50%;border:4px solid #fff;box-shadow:0 0 0 2px rgba(0,0,0,.35),0 4px 12px rgba(0,0,0,.3);transform:translate(-50%,-50%);pointer-events:none;display:none}
+.prev{display:flex;align-items:center;gap:12px}
+.prev i{width:56px;height:56px;border-radius:16px;background:var(--soft);flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.prev span{color:var(--mute);font-size:15px}
+.cmp{display:grid;grid-template-columns:1fr 1fr;border-radius:24px;overflow:hidden;min-height:38svh}
+.cmp div{display:flex;align-items:flex-end;padding:12px;color:#fff;font-weight:600;text-shadow:0 1px 6px rgba(0,0,0,.35)}
+.pts{font:600 64px Mitr,sans-serif;text-align:center;line-height:1}
+.pts small{display:block;font:400 16px "IBM Plex Sans Thai";color:var(--mute);margin-top:6px}
+
+/* split-screen games */
+.split{position:fixed;inset:0;display:grid;grid-template-rows:1fr auto 1fr;background:var(--bg)}
+.half{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;position:relative}
+.half.top{transform:rotate(180deg)}
+.half .lab{font:600 18px Mitr,sans-serif;color:#fff;border-radius:999px;padding:4px 14px}
+.half.pa .lab{background:var(--a)}.half.pb .lab{background:var(--b)}
+.mid{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 14px;background:var(--soft)}
+.mid .s{font:600 26px Mitr,sans-serif;min-width:2ch;text-align:center}
+.mid .s.a{color:var(--a)}.mid .s.b{color:var(--b)}
+.mid button{min-height:40px;padding:4px 12px;font-size:14px;background:var(--bg)}
+.mid .info{font-size:14px;color:var(--mute);text-align:center;flex:1}
+.grid{display:grid;gap:6px;width:min(100%,calc(46svh - 70px))}
+.grid button{aspect-ratio:1;min-height:0;padding:0;border-radius:10px}
+.half.lock .grid{opacity:.35;pointer-events:none}
+.half .msg{position:absolute;inset:auto 0 8px;text-align:center;font:600 18px Mitr,sans-serif}
+.win{animation:pop .5s}
+@keyframes pop{40%{transform:scale(1.12)}}
+.half.flash{animation:fl .6s}
+@keyframes fl{30%{background:rgba(34,197,94,.25)}}
+.half.bad{animation:bd .5s}
+@keyframes bd{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.half.top.bad{animation:bdt .5s}
+@keyframes bdt{20%,60%{transform:rotate(180deg) translateX(-6px)}40%,80%{transform:rotate(180deg) translateX(6px)}}
+
+/* sync */
+.q{font:600 clamp(20px,5.5vw,26px) Mitr,sans-serif;text-align:center;max-width:22ch}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(100%,420px)}
+.opts button{min-height:84px;font:600 19px Mitr,sans-serif;border-radius:20px;background:var(--soft)}
+.half.pa .opts button[aria-pressed=true]{background:var(--a);color:#fff}
+.half.pb .opts button[aria-pressed=true]{background:var(--b);color:#fff}
+.chosen .opts button{color:transparent!important;background:var(--soft)!important;pointer-events:none}
+.reveal{position:fixed;inset:0;z-index:6;display:grid;place-items:center;background:rgba(0,0,0,.55);padding:20px}
+.reveal .box{background:var(--bg);border-radius:26px;padding:22px;text-align:center;display:grid;gap:12px;width:min(100%,380px)}
+.reveal .ic{font:600 54px Mitr,sans-serif;line-height:1}
+.reveal .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.reveal .row div{border-radius:16px;padding:10px;color:#fff;font-weight:600}
+
+/* stop */
+.clock{font:600 clamp(72px,24vw,120px) Mitr,sans-serif;font-variant-numeric:tabular-nums;line-height:1}
+.clock.hide{color:var(--mute)}
+.hit{width:100%;min-height:34svh;border-radius:30px;font:600 34px Mitr,sans-serif;color:#fff}
+.hit.a{background:var(--a)}.hit.b{background:var(--b)}
+.tbl{display:grid;grid-template-columns:auto 1fr 1fr;gap:6px 12px;align-items:center;font-size:15px}
+.tbl b{font-family:Mitr,sans-serif;font-weight:500}
+
+/* result */
+.res{text-align:center;display:grid;gap:10px;justify-items:center}
+.crown{width:120px;height:120px}
+.res h1{font-size:clamp(36px,10vw,52px)}
+.pen{background:var(--soft);border-radius:18px;padding:14px 16px;font-size:16px;width:100%}
+.pen b{font-family:Mitr,sans-serif;font-weight:500}
+.conf{position:fixed;top:-14px;width:10px;height:14px;border-radius:2px;z-index:9;pointer-events:none;animation:fall var(--t) cubic-bezier(.2,.6,.4,1) forwards}
+@keyframes fall{to{transform:translate(var(--x),105vh) rotate(var(--r))}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<section class="screen on" id="home">
+  <div class="wrap">
+    <div class="hero">
+      <h1>ทาย<span>สิ!</span></h1>
+      <p>เกมสั้น ๆ สำหรับ 2 คน มือถือเครื่องเดียว ไว้แก้เบื่อระหว่างเที่ยว</p>
+    </div>
+    <div class="players">
+      <label class="pl a"><small>ผู้เล่น 1</small><input id="na" maxlength="12" aria-label="ชื่อผู้เล่น 1"></label>
+      <div class="score" id="tally">0 : 0<small>ชนะรวม</small></div>
+      <label class="pl b"><small>ผู้เล่น 2</small><input id="nb" maxlength="12" aria-label="ชื่อผู้เล่น 2"></label>
+    </div>
+    <div class="modes">
+      <button class="mode m-color" data-go="color"><b>ทายสี</b><span>ดูสี 3 วิ แล้วจิ้มเลือกให้ตรงที่สุด</span></button>
+      <button class="mode m-odd" data-go="odd">
+        <svg class="art" viewBox="0 0 80 80" aria-hidden="true"><g fill="#fff"><rect x="8" y="8" width="18" height="18" rx="4" opacity=".5"/><rect x="31" y="8" width="18" height="18" rx="4" opacity=".5"/><rect x="54" y="8" width="18" height="18" rx="4" opacity=".5"/><rect x="8" y="31" width="18" height="18" rx="4" opacity=".5"/><rect x="31" y="31" width="18" height="18" rx="4" opacity=".85"/><rect x="54" y="31" width="18" height="18" rx="4" opacity=".5"/></g></svg>
+        <b>หาสีที่ต่าง</b><span>แบ่งจอแข่งกัน ใครเจอช่องเพี้ยนก่อนได้แต้ม</span></button>
+      <button class="mode m-stop" data-go="stop">
+        <svg class="art" viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="44" r="24" fill="none" stroke="#fff" stroke-width="6" opacity=".7"/><path d="M40 44V30M34 12h12" stroke="#fff" stroke-width="6" stroke-linecap="round"/></svg>
+        <b>หยุดที่ 10 วิ</b><span>กดหยุดให้ใกล้ 10.00 ที่สุด โดยไม่เห็นเวลา</span></button>
+      <button class="mode m-sync" data-go="sync">
+        <svg class="art" viewBox="0 0 80 80" aria-hidden="true"><path d="M40 66S14 50 14 32a12 12 0 0 1 26-6 12 12 0 0 1 26 6c0 18-26 34-26 34z" fill="#fff" opacity=".8"/></svg>
+        <b>ใจตรงกันไหม</b><span>แอบเลือกพร้อมกัน 10 ข้อ ดูว่าตรงกันกี่ %</span></button>
+    </div>
+    <p class="foot">วางมือถือไว้ตรงกลางระหว่างสองคน เกมแบ่งจอจะกลับด้านให้อีกฝั่งอ่านได้</p>
+  </div>
+</section>
+
+<section class="screen" id="color"><div class="wrap" id="colorW"></div></section>
+<section class="screen" id="stop"><div class="wrap" id="stopW"></div></section>
+<section class="screen" id="result"><div class="wrap" id="resW"></div></section>
+<div id="split"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+let ST={names:['ฟ้า','ส้ม'],wins:[0,0]};
+try{const v=JSON.parse(localStorage.getItem('duo-v1'));if(v&&v.names)ST=v}catch(e){}
+const save=()=>{try{localStorage.setItem('duo-v1',JSON.stringify(ST))}catch(e){}};
+const N=i=>esc(ST.names[i]||(i?'ส้ม':'ฟ้า'));
+const CL=['a','b'];
+
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));
+  if(id!=='split')$('#split').innerHTML='';
+  if(id==='home')home();
+  scrollTo(0,0);
+}
+function home(){
+  $('#na').value=ST.names[0];$('#nb').value=ST.names[1];
+  $('#tally').innerHTML=`${ST.wins[0]} : ${ST.wins[1]}<small>ชนะรวม</small>`;
+}
+$('#na').addEventListener('input',e=>{ST.names[0]=e.target.value.trim()||'ฟ้า';save()});
+$('#nb').addEventListener('input',e=>{ST.names[1]=e.target.value.trim()||'ส้ม';save()});
+document.querySelector('.modes').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;START[b.dataset.go]()});
+const backBtn='<button class="back" data-home>กลับ</button>';
+document.addEventListener('click',e=>{if(e.target.closest('[data-home]'))show('home')});
+
+/* ---------- colour helpers ---------- */
+function hsl2rgb(h,s,l){s/=100;l/=100;const k=n=>(n+h/30)%12,a=s*Math.min(l,1-l),f=n=>l-a*Math.max(-1,Math.min(k(n)-3,9-k(n),1));return [f(0)*255,f(8)*255,f(4)*255]}
+function rgb2lab([r,g,b]){
+  const lin=c=>{c/=255;return c>.04045?((c+.055)/1.055)**2.4:c/12.92};
+  r=lin(r);g=lin(g);b=lin(b);
+  let x=(r*.4124+g*.3576+b*.1805)/.95047,y=(r*.2126+g*.7152+b*.0722),z=(r*.0193+g*.1192+b*.9505)/1.08883;
+  const f=t=>t>.008856?Math.cbrt(t):7.787*t+16/116;
+  x=f(x);y=f(y);z=f(z);return [116*y-16,500*(x-y),200*(y-z)];
+}
+const dE=(c1,c2)=>{const a=rgb2lab(hsl2rgb(...c1)),b=rgb2lab(hsl2rgb(...c2));return Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2])};
+const css=([h,s,l])=>`hsl(${h.toFixed(1)} ${s}% ${l.toFixed(1)}%)`;
+
+/* ---------- result ---------- */
+const PEN=['คนแพ้เลี้ยงน้ำหรือชานม 1 แก้ว','คนแพ้ถือของให้ 15 นาที','คนแพ้ถ่ายรูปให้คนชนะ 5 รูปจนกว่าจะพอใจ','คนแพ้เลือกเพลงในรถไม่ได้ 3 เพลง','คนแพ้ต้องเรียกคนชนะว่า "บอส" 10 นาที','คนแพ้เป็นคนหาที่กินมื้อต่อไป','คนแพ้ต้องชมคนชนะ 3 ข้อแบบจริงใจ','คนแพ้ทำท่าตามที่คนชนะสั่ง 1 ท่าแล้วถ่ายรูปไว้'];
+function confetti(){const C=['#2563eb','#f97316','#ec4899','#7c3aed','#facc15'];for(let i=0;i<55;i++){const d=document.createElement('i');d.className='conf';d.style.cssText=`left:${Math.random()*100}vw;background:${C[i%5]};--x:${(Math.random()-.5)*40}vw;--r:${Math.random()*900-450}deg;--t:${1.6+Math.random()*1.4}s;animation-delay:${Math.random()*.3}s`;document.body.appendChild(d);setTimeout(()=>d.remove(),3500)}}
+function result(game,winner,detail,again){
+  if(winner===0||winner===1){ST.wins[winner]++;save()}
+  const col=winner===0?'var(--a)':winner===1?'var(--b)':'var(--pink)';
+  $('#resW').innerHTML=`<div class="top">${backBtn}<h2>${esc(game)}</h2></div>
+  <div class="center"><div class="res">
+    <svg class="crown" viewBox="0 0 120 120" aria-hidden="true"><path d="M18 84 24 34l22 22 14-30 14 30 22-22 6 50z" fill="${col}"/><rect x="18" y="88" width="84" height="12" rx="6" fill="${col}"/><circle cx="24" cy="30" r="6" fill="${col}"/><circle cx="60" cy="22" r="6" fill="${col}"/><circle cx="96" cy="30" r="6" fill="${col}"/></svg>
+    <h1 style="color:${col}">${winner===0||winner===1?N(winner)+' ชนะ!':winner==='sync'?esc(detail.title):'เสมอ!'}</h1>
+    <p style="margin:0;color:var(--mute)">${detail.sub}</p>
+    ${winner===0||winner===1?`<div class="pen">บทลงโทษ (ถ้าอยากเล่น): <b>${esc(pick(PEN))}</b></div>`:''}
+  </div></div>
+  <button class="big" id="again">เล่นอีกรอบ</button>
+  <button data-home>หน้าแรก</button>`;
+  $('#again').onclick=again;show('result');if(winner!==null)confetti();
+}
+
+/* ---------- 1) ทายสี ---------- */
+let CG;
+function colorStart(){CG={turn:0,total:6,scores:[0,0],hist:[]};colorReady()}
+function dots(i,total){return `<div class="dots">${Array.from({length:total},(_,k)=>`<i class="${k<i?'on':''}"></i>`).join('')}</div>`}
+function colorReady(){
+  const p=CG.turn%2,r=Math.floor(CG.turn/2)+1;
+  $('#colorW').innerHTML=`<div class="top">${backBtn}<h2>ทายสี</h2><span style="color:var(--mute)">${CG.scores[0].toFixed(1)} : ${CG.scores[1].toFixed(1)}</span></div>
+  <div class="turn ${CL[p]}"><h3>ตาของ ${N(p)}</h3><span>รอบ ${r}/3 · อีกคนห้ามบอกนะ</span>${dots(CG.turn,CG.total)}</div>
+  <div class="center"><p style="color:var(--mute);margin:0">จะมีสีขึ้นเต็มจอ 3 วินาที<br>จำให้ดี แล้วจิ้มเลือกสีให้ตรงที่สุด</p></div>
+  <button class="big" id="cgo">พร้อมแล้ว ดูสี</button>`;
+  show('color');
+  $('#cgo').onclick=()=>{
+    CG.target=[rnd(0,360),85,rnd(28,72)];
+    const sw=document.createElement('div');sw.className='swatch';sw.style.background=css(CG.target);
+    sw.innerHTML='<div class="cd">3</div><div class="bar"></div>';document.body.appendChild(sw);
+    let n=3;const t=setInterval(()=>{n--;if(n>0)sw.querySelector('.cd').textContent=n;else{clearInterval(t);sw.remove();colorPick()}},1000);
+  };
+}
+function colorPick(){
+  const p=CG.turn%2;
+  $('#colorW').innerHTML=`<div class="top"><h2>${N(p)} จิ้มสีที่เห็น</h2></div>
+  <div class="pick" id="pk"><canvas id="cv"></canvas><div class="mk" id="mk"></div></div>
+  <div class="prev"><i id="pv"></i><span id="pt">ลากนิ้วบนแถบสีเพื่อเลือก</span></div>
+  <button class="big" id="cok" disabled style="opacity:.4">ยืนยันสีนี้</button>`;
+  const cv=$('#cv'),pk=$('#pk');
+  const draw=()=>{const w=cv.clientWidth,h=cv.clientHeight;cv.width=w;cv.height=h;const ctx=cv.getContext('2d');const im=ctx.createImageData(w,h);
+    for(let x=0;x<w;x++){const hue=x/w*360;for(let y=0;y<h;y++){const [r,g,b]=hsl2rgb(hue,85,92-y/h*80);const i=(y*w+x)*4;im.data[i]=r;im.data[i+1]=g;im.data[i+2]=b;im.data[i+3]=255}}
+    ctx.putImageData(im,0,0)};
+  draw();
+  let sel=null;
+  const set=e=>{const r=cv.getBoundingClientRect();const x=Math.max(0,Math.min(r.width,e.clientX-r.left)),y=Math.max(0,Math.min(r.height,e.clientY-r.top));
+    sel=[x/r.width*360,85,92-y/r.height*80];const mk=$('#mk');mk.style.display='block';mk.style.left=x+'px';mk.style.top=y+'px';mk.style.background=css(sel);
+    $('#pv').style.background=css(sel);$('#pt').textContent='ปล่อยนิ้วแล้วกดยืนยัน';const b=$('#cok');b.disabled=false;b.style.opacity=1};
+  let down=false;
+  pk.addEventListener('pointerdown',e=>{down=true;pk.setPointerCapture(e.pointerId);set(e)});
+  pk.addEventListener('pointermove',e=>{if(down)set(e)});
+  pk.addEventListener('pointerup',()=>down=false);
+  $('#cok').onclick=()=>{if(sel)colorReveal(sel)};
+}
+function colorReveal(sel){
+  const p=CG.turn%2,d=dE(CG.target,sel),pts=Math.max(0,Math.min(10,10-d/6));
+  CG.scores[p]+=pts;CG.turn++;
+  const word=pts>=9.5?'ตาเทพ!':pts>=8.5?'เกือบเป๊ะ':pts>=7?'ใช้ได้เลย':pts>=5?'พอไหว':'คนละสีเลย';
+  $('#colorW').innerHTML=`<div class="top"><h2>${N(p)}</h2><span style="color:var(--mute)">${CG.scores[0].toFixed(1)} : ${CG.scores[1].toFixed(1)}</span></div>
+  <div class="cmp"><div style="background:${css(CG.target)}">สีจริง</div><div style="background:${css(sel)}">ที่เลือก</div></div>
+  <div class="pts win">${pts.toFixed(1)}<small>${word} · เต็ม 10</small></div>
+  <button class="big" id="cnx">${CG.turn>=CG.total?'ดูผล':'ส่งให้ '+N(CG.turn%2)}</button>`;
+  $('#cnx').onclick=()=>{
+    if(CG.turn<CG.total)return colorReady();
+    const [a,b]=CG.scores,w=Math.abs(a-b)<.05?-1:a>b?0:1;
+    result('ทายสี',w<0?null:w,{sub:`คะแนนรวม ${N(0)} ${a.toFixed(1)} : ${b.toFixed(1)} ${N(1)}`},colorStart);
+  };
+}
+
+/* ---------- 2) หาสีที่ต่าง (split) ---------- */
+let OG;
+function oddStart(){OG={s:[0,0],round:0,to:5};show('split');oddRound()}
+function oddRound(){
+  const r=OG.round,n=Math.min(3+Math.floor(r/2),6),delta=Math.max(5,20-r*2);
+  const h=rnd(0,360),s=rnd(55,85),l=rnd(40,60),dir=l>50?-1:1;
+  const base=css([h,s,l]),odd=css([h,s,l+dir*delta]);
+  OG.ans=[Math.floor(Math.random()*n*n),Math.floor(Math.random()*n*n)];OG.lock=[false,false];OG.done=false;
+  const half=(p)=>`<div class="half ${p===1?'top':''} p${CL[p]}" data-p="${p}"><span class="lab">${N(p)}</span>
+    <div class="grid" style="grid-template-columns:repeat(${n},1fr)">${Array.from({length:n*n},(_,i)=>`<button data-i="${i}" aria-label="ช่อง ${i+1}" style="background:${i===OG.ans[p]?odd:base}"></button>`).join('')}</div><div class="msg"></div></div>`;
+  $('#split').innerHTML=`<div class="split">${half(1)}
+    <div class="mid"><span class="s a">${OG.s[0]}</span><span class="info">ใครถึง ${OG.to} ก่อนชนะ · รอบ ${r+1}</span><button data-home>ออก</button><span class="s b">${OG.s[1]}</span></div>
+    ${half(0)}</div>`;
+}
+$('#split').addEventListener('click',e=>{
+  if(!OG||!$('#split .grid'))return;
+  const b=e.target.closest('.grid button');if(!b)return;
+  const hf=b.closest('.half'),p=+hf.dataset.p;
+  if(OG.done||OG.lock[p])return;
+  if(+b.dataset.i===OG.ans[p]){
+    OG.done=true;OG.s[p]++;hf.classList.add('flash');b.style.outline='4px solid #22c55e';hf.querySelector('.msg').textContent='เจอแล้ว! +1';
+    const other=$(`#split .half[data-p="${1-p}"] .grid button[data-i="${OG.ans[1-p]}"]`);if(other)other.style.outline='4px solid rgba(0,0,0,.4)';
+    setTimeout(()=>{if(!$('#split .grid'))return;if(OG.s[p]>=OG.to){result('หาสีที่ต่าง',p,{sub:`${N(0)} ${OG.s[0]} : ${OG.s[1]} ${N(1)}`},oddStart)}else{OG.round++;oddRound()}},900);
+  }else{
+    OG.lock[p]=true;hf.classList.remove('bad');void hf.offsetWidth;hf.classList.add('bad','lock');hf.querySelector('.msg').textContent='ผิด! รอ 1.5 วิ';
+    setTimeout(()=>{if(!OG.done){OG.lock[p]=false;hf.classList.remove('lock');hf.querySelector('.msg').textContent=''}},1500);
+  }
+});
+
+/* ---------- 3) หยุดที่ 10 วิ ---------- */
+let SG,raf;
+function stopStart(){SG={turn:0,total:6,res:[]};stopReady()}
+function stopTable(){
+  if(!SG.res.length)return '';
+  const rows=[];for(let r=0;r<3;r++){const a=SG.res[r*2],b=SG.res[r*2+1];if(a===undefined)break;
+    rows.push(`<b>รอบ ${r+1}</b><span style="color:var(--a)">${a.toFixed(2)} วิ</span><span style="color:var(--b)">${b===undefined?'-':b.toFixed(2)+' วิ'}</span>`)}
+  return `<div class="tbl"><span></span><b style="color:var(--a)">${N(0)}</b><b style="color:var(--b)">${N(1)}</b>${rows.join('')}</div>`;
+}
+function stopReady(){
+  const p=SG.turn%2;cancelAnimationFrame(raf);
+  $('#stopW').innerHTML=`<div class="top">${backBtn}<h2>หยุดที่ 10 วิ</h2></div>
+  <div class="turn ${CL[p]}"><h3>ตาของ ${N(p)}</h3><span>รอบ ${Math.floor(SG.turn/2)+1}/3 · เวลาจะหายไปหลัง 3 วิ</span>${dots(SG.turn,SG.total)}</div>
+  <div class="center"><div class="clock" id="clk">0.00</div>${stopTable()}</div>
+  <button class="hit ${CL[p]}" id="hit">แตะเพื่อเริ่ม</button>`;
+  show('stop');
+  let t0=0,run=false;
+  const tick=()=>{const t=(performance.now()-t0)/1000;const c=$('#clk');if(!c)return;if(t<3){c.textContent=t.toFixed(2)}else{c.textContent='?.??';c.classList.add('hide')}raf=requestAnimationFrame(tick)};
+  $('#hit').onclick=()=>{
+    if(!run){run=true;t0=performance.now();$('#hit').textContent='แตะเพื่อหยุด';tick();return}
+    cancelAnimationFrame(raf);const t=(performance.now()-t0)/1000;SG.res.push(t);SG.turn++;
+    const off=Math.abs(t-10);const c=$('#clk');c.classList.remove('hide');c.textContent=t.toFixed(2);c.classList.add('win');
+    const word=off<.05?'เป๊ะเว่อร์!':off<.2?'โคตรใกล้':off<.5?'ดีมาก':off<1?'พอได้':'หลุดไปไกล';
+    $('#hit').outerHTML=`<button class="big" id="snx">${word} (ห่าง ${off.toFixed(2)} วิ) · ${SG.turn>=SG.total?'ดูผล':'ส่งให้ '+N(SG.turn%2)}</button>`;
+    $('#snx').onclick=()=>{
+      if(SG.turn<SG.total)return stopReady();
+      const off2=SG.res.map(x=>Math.abs(x-10));let w=[0,0];for(let r=0;r<3;r++){if(off2[r*2]<off2[r*2+1])w[0]++;else if(off2[r*2+1]<off2[r*2])w[1]++}
+      const sa=off2[0]+off2[2]+off2[4],sb=off2[1]+off2[3]+off2[5];
+      const win=w[0]!==w[1]?(w[0]>w[1]?0:1):(Math.abs(sa-sb)<.005?null:sa<sb?0:1);
+      result('หยุดที่ 10 วิ',win,{sub:`ชนะรอบ ${w[0]} : ${w[1]} · ห่างรวม ${sa.toFixed(2)} : ${sb.toFixed(2)} วิ`},stopStart);
+    };
+  };
+}
+
+/* ---------- 4) ใจตรงกันไหม (split) ---------- */
+const SQ=[['ทะเล','ภูเขา'],['หมา','แมว'],['ชาไทย','กาแฟ'],['ตื่นเช้า','นอนดึก'],['หมูกระทะ','ชาบู'],['ดูหนังที่บ้าน','ดูที่โรง'],['ร้อน','หนาว'],['ข้าวเหนียว','ข้าวสวย'],['ส้มตำไทย','ส้มตำปู'],['ขับรถเที่ยว','นั่งเครื่องบิน'],['เที่ยวเมือง','เที่ยวธรรมชาติ'],['คอนเสิร์ต','คาเฟ่'],['โทรคุย','พิมพ์แชท'],['ไอศกรีม','ชานม'],['ฝนตก','แดดออก'],['วางแผนเป๊ะ','ไปตายเอาดาบหน้า'],['หนังผี','หนังรัก'],['นั่งริมหน้าต่าง','นั่งริมทางเดิน'],['เซเว่น','แฟมิลี่มาร์ท'],['เพลงไทย','เพลงสากล'],['เดินห้าง','เดินตลาดนัด'],['รูปเยอะ ๆ','เก็บไว้ในความทรงจำ'],['กินเผ็ด','กินไม่เผ็ด'],['พักโรงแรม','กางเต็นท์'],['พระอาทิตย์ขึ้น','พระอาทิตย์ตก'],['ของหวาน','ของคาว'],['ซื้อของฝาก','ไม่ซื้อ'],['ปิดแอร์นอน','เปิดแอร์หนาว ๆ'],['ไปก่อนเวลา','ไปตรงเวลาพอดี'],['มื้อเช้าจัดเต็ม','ข้ามมื้อเช้า'],['เกมมือถือ','บอร์ดเกม'],['ฟังพอดแคสต์','ฟังเพลง'],['ทะเลใต้','ทะเลตะวันออก'],['พิซซ่า','เบอร์เกอร์'],['ชอบถ่าย','ชอบให้ถ่าย'],['เดินเที่ยว','ปั่นจักรยาน'],['แต่งตัวสบาย','แต่งตัวจัดเต็ม'],['ห้องมืด ๆ','ห้องสว่าง'],['ตลาดน้ำ','ถนนคนเดิน'],['โรตี','ปาท่องโก๋']];
+let YG;
+function syncStart(){YG={qs:shuffle(SQ.slice()).slice(0,10),i:0,hit:0};show('split');syncRound()}
+function syncRound(){
+  const q=YG.qs[YG.i];YG.ch=[null,null];
+  const half=p=>`<div class="half ${p===1?'top':''} p${CL[p]}" data-p="${p}"><span class="lab">${N(p)}</span><div class="q">${esc(q[0])} หรือ ${esc(q[1])}</div>
+    <div class="opts"><button data-o="0" aria-pressed="false">${esc(q[0])}</button><button data-o="1" aria-pressed="false">${esc(q[1])}</button></div><div class="msg"></div></div>`;
+  $('#split').innerHTML=`<div class="split">${half(1)}
+    <div class="mid"><span class="info">ข้อ ${YG.i+1}/10 · ตรงกันแล้ว ${YG.hit} ข้อ · ต่างคนต่างแอบเลือก</span><button data-home>ออก</button></div>
+    ${half(0)}</div>`;
+}
+$('#split').addEventListener('click',e=>{
+  if(!YG||!$('#split .opts'))return;
+  const b=e.target.closest('.opts button');if(!b)return;
+  const hf=b.closest('.half'),p=+hf.dataset.p;if(YG.ch[p]!==null)return;
+  YG.ch[p]=+b.dataset.o;hf.classList.add('chosen');hf.querySelector('.msg').textContent='เลือกแล้ว รออีกคน…';
+  if(YG.ch[0]!==null&&YG.ch[1]!==null){
+    const q=YG.qs[YG.i],same=YG.ch[0]===YG.ch[1];if(same)YG.hit++;YG.i++;
+    const rv=document.createElement('div');rv.className='reveal';
+    rv.innerHTML=`<div class="box"><div class="ic" style="color:${same?'#16a34a':'var(--pink)'}">${same?'ตรงกัน!':'ไม่ตรง'}</div>
+      <div class="row"><div style="background:var(--a)">${N(0)}<br>${esc(q[YG.ch[0]])}</div><div style="background:var(--b)">${N(1)}<br>${esc(q[YG.ch[1]])}</div></div>
+      <button class="big">${YG.i>=10?'ดูผล':'ข้อต่อไป'}</button></div>`;
+    document.body.appendChild(rv);
+    rv.querySelector('button').onclick=()=>{rv.remove();
+      if(YG.i<10)return syncRound();
+      const pct=YG.hit*10;
+      const title=pct>=90?'ใจเดียวกันเลย':pct>=70?'เข้ากันมาก':pct>=50?'พอไปด้วยกันได้':pct>=30?'ต่างกันน่ารัก ๆ':'คนละขั้วเลย';
+      result('ใจตรงกันไหม','sync',{title:`${title} ${pct}%`,sub:`ตรงกัน ${YG.hit} จาก 10 ข้อ`},syncStart);
+    };
+  }
+});
+
+const START={color:colorStart,odd:oddStart,stop:stopStart,sync:syncStart};
+home();
+}
+</script>
+</body>
+</html>
