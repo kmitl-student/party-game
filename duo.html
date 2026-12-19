@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ทายสิ! เกม 2 คน</title>
-<meta name="claude:search" content="เกมทายสำหรับเล่นสองคนบนมือถือเครื่องเดียว ไว้แก้เบื่อตอนไปเที่ยว มีเกมทายสีจากความจำ แข่งหาช่องสีที่ต่างแบบแบ่งจอครึ่งบนครึ่งล่าง กดหยุดเวลาให้ใกล้สิบวินาที และเกมใจตรงกันไหมที่แอบเลือกพร้อมกัน แนวเกมทายสีแบบใน TikTok หน้าตาสดใส กดน้อย">
+<meta name="claude:search" content="เกมทายสำหรับเล่นสองคนบนมือถือเครื่องเดียว ไว้แก้เบื่อตอนไปเที่ยว มีเกมทายสีจากความจำ แข่งหาช่องสีที่ต่างแบบแบ่งจอครึ่งบนครึ่งล่าง กดหยุดเวลาให้ใกล้สิบวินาที เกมใจตรงกันไหมที่แอบเลือกพร้อมกัน เรียงสี่ จำลำดับสี คิดเลขแข่ง และกะจำนวนจุด แนวเกมทายสีแบบใน TikTok หน้าตาสดใส กดน้อย">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Mitr:wght@500;600&family=IBM+Plex+Sans+Thai:wght@400;600&display=swap" rel="stylesheet">
@@ -130,6 +130,38 @@ button:active{transform:scale(.97)}
 .pen b{font-family:Mitr,sans-serif;font-weight:500}
 .conf{position:fixed;top:-14px;width:10px;height:14px;border-radius:2px;z-index:9;pointer-events:none;animation:fall var(--t) cubic-bezier(.2,.6,.4,1) forwards}
 @keyframes fall{to{transform:translate(var(--x),105vh) rotate(var(--r))}}
+.m-c4{background:#0e7490}.m-sim{background:#dc2626}.m-math{background:#0f766e}.m-dots{background:#4338ca}
+/* connect 4 */
+.board{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;background:#1e3a8a;padding:8px;border-radius:22px;width:min(100%,calc((100svh - 300px)*7/6));margin:0 auto}
+.board button{aspect-ratio:1;min-height:0;padding:0;border-radius:50%;background:var(--bg);overflow:hidden;position:relative}
+.board button i{position:absolute;inset:0;border-radius:50%}
+.board i.pa{background:var(--a)}.board i.pb{background:var(--b)}
+.board i.drop{animation:drop .38s cubic-bezier(.5,0,.7,1.4)}
+@keyframes drop{from{transform:translateY(calc(var(--r) * -112%))}}
+.board i.w{box-shadow:inset 0 0 0 5px #fff;animation:pop .6s 2}
+.mini{display:flex;align-items:center;gap:8px;justify-content:center;font:600 18px Mitr,sans-serif}
+.mini i{width:22px;height:22px;border-radius:50%}
+/* simon */
+.pads{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:min(100%,46svh);margin:0 auto}
+.pads button{aspect-ratio:1;border-radius:26px;opacity:.38;transition:opacity .12s,transform .12s}
+.pads button.lit{opacity:1;transform:scale(1.04)}
+.pads.wait button{pointer-events:none}
+.pads button:nth-child(1){background:#ef4444}.pads button:nth-child(2){background:#3b82f6}.pads button:nth-child(3){background:#facc15}.pads button:nth-child(4){background:#22c55e}
+.sstat{text-align:center;color:var(--mute);min-height:24px}
+/* math & dots */
+.mq{font:600 clamp(30px,9vw,44px) Mitr,sans-serif}
+.mopts{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(100%,380px)}
+.mopts button{min-height:64px;font:600 26px Mitr,sans-serif;border-radius:18px}
+.half.lock .mopts{opacity:.35;pointer-events:none}
+.dshow{position:fixed;inset:0;z-index:6;background:var(--bg);display:grid;place-items:center}
+.dshow svg{width:min(92vw,62svh);height:auto}
+.dshow .bar{position:absolute;left:0;bottom:0;height:8px;background:var(--vio);animation:shrink var(--t) linear forwards}
+.gv{font:600 54px Mitr,sans-serif;line-height:1}
+.half input[type=range]{width:min(100%,360px);height:44px;accent-color:var(--vio)}
+.half.pa input[type=range]{accent-color:var(--a)}.half.pb input[type=range]{accent-color:var(--b)}
+.half .lockb{min-width:180px;font:600 18px Mitr,sans-serif;background:var(--ink);color:var(--bg)}
+.half.chosen .gv{color:transparent;text-shadow:0 0 18px var(--mute)}
+.half.chosen input,.half.chosen .lockb{pointer-events:none;opacity:.35}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -139,7 +171,7 @@ button:active{transform:scale(.97)}
   <div class="wrap">
     <div class="hero">
       <h1>ทาย<span>สิ!</span></h1>
-      <p>เกมสั้น ๆ สำหรับ 2 คน มือถือเครื่องเดียว ไว้แก้เบื่อระหว่างเที่ยว</p>
+      <p>เกมสั้น ๆ สำหรับ 2 คน มือถือเครื่องเดียว ไว้แก้เบื่อระหว่างเที่ยว · 8 เกม</p>
     </div>
     <div class="players">
       <label class="pl a"><small>ผู้เล่น 1</small><input id="na" maxlength="12" aria-label="ชื่อผู้เล่น 1"></label>
@@ -157,6 +189,18 @@ button:active{transform:scale(.97)}
       <button class="mode m-sync" data-go="sync">
         <svg class="art" viewBox="0 0 80 80" aria-hidden="true"><path d="M40 66S14 50 14 32a12 12 0 0 1 26-6 12 12 0 0 1 26 6c0 18-26 34-26 34z" fill="#fff" opacity=".8"/></svg>
         <b>ใจตรงกันไหม</b><span>แอบเลือกพร้อมกัน 10 ข้อ ดูว่าตรงกันกี่ %</span></button>
+      <button class="mode m-c4" data-go="c4">
+        <svg class="art" viewBox="0 0 80 80" aria-hidden="true"><g><circle cx="20" cy="56" r="9" fill="#facc15"/><circle cx="40" cy="56" r="9" fill="#fff"/><circle cx="40" cy="36" r="9" fill="#facc15"/><circle cx="60" cy="56" r="9" fill="#fff"/><circle cx="60" cy="36" r="9" fill="#fff"/><circle cx="60" cy="16" r="9" fill="#facc15"/></g></svg>
+        <b>เรียง 4</b><span>ผลัดกันหยอดเหรียญ ใครเรียงได้ 4 ก่อนชนะ</span></button>
+      <button class="mode m-sim" data-go="simon">
+        <svg class="art" viewBox="0 0 80 80" aria-hidden="true"><g opacity=".9"><rect x="10" y="10" width="28" height="28" rx="8" fill="#fff"/><rect x="42" y="10" width="28" height="28" rx="8" fill="#fff" opacity=".5"/><rect x="10" y="42" width="28" height="28" rx="8" fill="#fff" opacity=".5"/><rect x="42" y="42" width="28" height="28" rx="8" fill="#fff" opacity=".5"/></g></svg>
+        <b>จำลำดับสี</b><span>จำแล้วกดตาม ลำดับยาวขึ้นเรื่อย ๆ ใครพลาดแพ้</span></button>
+      <button class="mode m-math" data-go="math">
+        <svg class="art" viewBox="0 0 80 80" aria-hidden="true"><path d="M16 22h20M26 12v20M46 22h20M16 54l16 16M32 54 16 70M46 58h20M46 66h20" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".85"/></svg>
+        <b>คิดเลขแข่ง</b><span>แบ่งจอ ใครจิ้มคำตอบถูกก่อนได้แต้ม</span></button>
+      <button class="mode m-dots" data-go="dots">
+        <svg class="art" viewBox="0 0 80 80" aria-hidden="true"><g fill="#fff" opacity=".85"><circle cx="18" cy="20" r="6"/><circle cx="40" cy="14" r="6"/><circle cx="62" cy="24" r="6"/><circle cx="28" cy="40" r="6"/><circle cx="52" cy="44" r="6"/><circle cx="16" cy="62" r="6"/><circle cx="40" cy="64" r="6"/><circle cx="64" cy="62" r="6"/></g></svg>
+        <b>กะจำนวนจุด</b><span>จุดโผล่แวบเดียว ใครกะได้ใกล้กว่าชนะ</span></button>
     </div>
     <p class="foot">วางมือถือไว้ตรงกลางระหว่างสองคน เกมแบ่งจอจะกลับด้านให้อีกฝั่งอ่านได้</p>
   </div>
@@ -164,6 +208,8 @@ button:active{transform:scale(.97)}
 
 <section class="screen" id="color"><div class="wrap" id="colorW"></div></section>
 <section class="screen" id="stop"><div class="wrap" id="stopW"></div></section>
+<section class="screen" id="c4"><div class="wrap" id="c4W"></div></section>
+<section class="screen" id="simon"><div class="wrap" id="simW"></div></section>
 <section class="screen" id="result"><div class="wrap" id="resW"></div></section>
 <div id="split"></div>
 
@@ -377,7 +423,137 @@ $('#split').addEventListener('click',e=>{
   }
 });
 
-const START={color:colorStart,odd:oddStart,stop:stopStart,sync:syncStart};
+/* ---------- 5) เรียง 4 ---------- */
+let C4,c4first=0;
+function c4Start(){C4={b:Array(42).fill(-1),turn:c4first,over:false,last:-1,win:[]};c4first=1-c4first;c4Render();show('c4')}
+function c4Render(){
+  const p=C4.turn;
+  $('#c4W').innerHTML=`<div class="top">${backBtn}<h2>เรียง 4</h2></div>
+  <div class="mini"><i style="background:var(--${CL[p]})"></i>ตาของ ${N(p)} · แตะช่องในแถวตั้งที่จะหยอด</div>
+  <div class="center"><div class="board" id="bd">${C4.b.map((v,i)=>{const r=Math.floor(i/7);return `<button data-c="${i%7}" aria-label="แถวตั้ง ${i%7+1}">${v<0?'':`<i class="p${CL[v]}${i===C4.last?' drop':''}${C4.win.includes(i)?' w':''}" style="--r:${r+1}"></i>`}</button>`}).join('')}</div></div>`;
+}
+function c4Win(b,i){
+  const p=b[i],r=Math.floor(i/7),c=i%7;
+  for(const [dr,dc] of [[0,1],[1,0],[1,1],[1,-1]]){
+    let line=[i];
+    for(const s of [1,-1]){let rr=r+dr*s,cc=c+dc*s;while(rr>=0&&rr<6&&cc>=0&&cc<7&&b[rr*7+cc]===p){line.push(rr*7+cc);rr+=dr*s;cc+=dc*s}}
+    if(line.length>=4)return line;
+  }
+  return null;
+}
+$('#c4').addEventListener('click',e=>{
+  const bt=e.target.closest('[data-c]');if(!bt||C4.over)return;
+  const c=+bt.dataset.c;let i=-1;for(let r=5;r>=0;r--){if(C4.b[r*7+c]<0){i=r*7+c;break}}
+  if(i<0)return;
+  C4.b[i]=C4.turn;C4.last=i;const w=c4Win(C4.b,i);
+  if(w){C4.over=true;C4.win=w;c4Render();const p=C4.turn;setTimeout(()=>result('เรียง 4',p,{sub:'เรียงครบ 4 ก่อน'},c4Start),1300);return}
+  if(C4.b.every(v=>v>=0)){C4.over=true;c4Render();setTimeout(()=>result('เรียง 4',null,{sub:'กระดานเต็ม ไม่มีใครเรียงได้'},c4Start),900);return}
+  C4.turn=1-C4.turn;c4Render();
+});
+
+/* ---------- 6) จำลำดับสี ---------- */
+let SM,actx;
+const TONES=[330,440,554,659];
+function beep(k){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=TONES[k];o.connect(g);g.connect(actx.destination);g.gain.setValueAtTime(.18,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+.35);o.start();o.stop(actx.currentTime+.36)}catch(e){}}
+function simStart(){SM={seq:[Math.floor(Math.random()*4)],p:Math.floor(Math.random()*2),i:0};
+  $('#simW').innerHTML=`<div class="top">${backBtn}<h2>จำลำดับสี</h2></div><div class="turn" id="sban"></div>
+  <div class="center"><div class="pads wait" id="pads"><button data-k="0" aria-label="แดง"></button><button data-k="1" aria-label="ฟ้า"></button><button data-k="2" aria-label="เหลือง"></button><button data-k="3" aria-label="เขียว"></button></div></div>
+  <p class="sstat" id="sst"></p><button class="big" id="sgo">เริ่ม (เปิดเสียงด้วยจะง่ายขึ้น)</button>`;
+  show('simon');simBanner();$('#sgo').onclick=()=>{$('#sgo').remove();simPlay()};
+}
+function simBanner(){const b=$('#sban');b.className='turn '+CL[SM.p];b.innerHTML=`<h3>ตาของ ${N(SM.p)}</h3><span>ลำดับยาว ${SM.seq.length} สี</span>`}
+function lite(k,ms){const b=document.querySelector(`#pads [data-k="${k}"]`);if(!b)return;b.classList.add('lit');beep(k);setTimeout(()=>b.classList.remove('lit'),ms)}
+function simPlay(){
+  const pads=$('#pads');pads.classList.add('wait');$('#sst').textContent='ดูให้ดี…';SM.i=0;
+  const sp=Math.max(260,560-SM.seq.length*25);
+  SM.seq.forEach((k,j)=>setTimeout(()=>lite(k,sp*.7),500+j*sp));
+  setTimeout(()=>{if(!$('#pads'))return;pads.classList.remove('wait');$('#sst').textContent=`ตาคุณ กดตามให้ครบ ${SM.seq.length} สี`},500+SM.seq.length*sp);
+}
+$('#simon').addEventListener('click',e=>{
+  const b=e.target.closest('#pads [data-k]');if(!b||$('#pads').classList.contains('wait'))return;
+  const k=+b.dataset.k;lite(k,220);
+  if(k!==SM.seq[SM.i]){$('#pads').classList.add('wait');const loser=SM.p;$('#sst').textContent='ผิด!';
+    setTimeout(()=>result('จำลำดับสี',1-loser,{sub:`${N(loser)} พลาดที่ลำดับยาว ${SM.seq.length} สี`},simStart),900);return}
+  SM.i++;
+  if(SM.i===SM.seq.length){$('#pads').classList.add('wait');SM.seq.push(Math.floor(Math.random()*4));SM.p=1-SM.p;
+    $('#sst').textContent=`ผ่าน! ส่งให้ ${ST.names[SM.p]} · เพิ่มอีก 1 สี`;setTimeout(()=>{if(!$('#pads'))return;simBanner();simPlay()},1300)}
+});
+
+/* ---------- 7) คิดเลขแข่ง (split) ---------- */
+let MG;
+function mathQ(r){
+  const R=(a,b)=>Math.floor(rnd(a,b+1));let q,a;
+  if(r<3){const x=R(12,79),y=R(6,49);q=`${x} + ${y}`;a=x+y}
+  else if(r<6){if(Math.random()<.5){const x=R(40,150),y=R(11,39);q=`${x} − ${y}`;a=x-y}else{const x=R(3,9),y=R(12,29);q=`${x} × ${y}`;a=x*y}}
+  else if(r<9){const x=R(11,19),y=R(11,19);q=`${x} × ${y}`;a=x*y}
+  else{const x=R(4,9),y=R(12,25),z=R(11,60);q=`${x} × ${y} + ${z}`;a=x*y+z}
+  const opts=new Set([a]);const tw=[a+10,a-10,a+1,a-1,a+2,a-2,a+20,+String(a).split('').reverse().join('')];
+  for(const t of shuffle(tw)){if(opts.size>=4)break;if(t>0&&t!==a)opts.add(t)}
+  while(opts.size<4)opts.add(a+R(3,30));
+  return {q,a,opts:[...opts]};
+}
+function mathStart(){MG={s:[0,0],r:0,to:7};show('split');mathRound()}
+function mathRound(){
+  const Q=mathQ(MG.r);MG.Q=Q;MG.lock=[false,false];MG.done=false;
+  const half=p=>`<div class="half ${p===1?'top':''} p${CL[p]}" data-p="${p}"><span class="lab">${N(p)}</span><div class="mq">${Q.q} = ?</div>
+    <div class="mopts">${shuffle(Q.opts.slice()).map(o=>`<button data-v="${o}">${o}</button>`).join('')}</div><div class="msg"></div></div>`;
+  $('#split').innerHTML=`<div class="split">${half(1)}
+    <div class="mid"><span class="s a">${MG.s[0]}</span><span class="info">ใครถึง ${MG.to} ก่อนชนะ · ข้อ ${MG.r+1}</span><button data-home>ออก</button><span class="s b">${MG.s[1]}</span></div>${half(0)}</div>`;
+}
+$('#split').addEventListener('click',e=>{
+  if(!MG||!$('#split .mopts'))return;
+  const b=e.target.closest('.mopts button');if(!b)return;
+  const hf=b.closest('.half'),p=+hf.dataset.p;if(MG.done||MG.lock[p])return;
+  if(+b.dataset.v===MG.Q.a){
+    MG.done=true;MG.s[p]++;hf.classList.add('flash');b.style.background='#22c55e';b.style.color='#fff';hf.querySelector('.msg').textContent='ถูก! +1';
+    setTimeout(()=>{if(!$('#split .mopts'))return;if(MG.s[p]>=MG.to)result('คิดเลขแข่ง',p,{sub:`${N(0)} ${MG.s[0]} : ${MG.s[1]} ${N(1)}`},mathStart);else{MG.r++;mathRound()}},900);
+  }else{
+    MG.lock[p]=true;b.style.background='#fecaca';hf.classList.remove('bad');void hf.offsetWidth;hf.classList.add('bad','lock');hf.querySelector('.msg').textContent='ผิด! รอ 2 วิ';
+    if(MG.lock[0]&&MG.lock[1]){MG.done=true;setTimeout(()=>{if(!$('#split .mopts'))return;MG.r++;mathRound()},1600);return}
+    setTimeout(()=>{if(!MG.done){MG.lock[p]=false;hf.classList.remove('lock');hf.querySelector('.msg').textContent=''}},2000);
+  }
+});
+
+/* ---------- 8) กะจำนวนจุด (split) ---------- */
+let DG;
+function dotsStart(){DG={s:[0,0],r:0,total:5};show('split');dotsRound()}
+function dotsRound(){
+  const n=Math.floor(rnd(12+DG.r*8,26+DG.r*12));DG.n=n;DG.g=[null,null];
+  const pts=[];let tries=0;while(pts.length<n&&tries<6000){tries++;const x=rnd(12,288),y=rnd(12,288);if(pts.every(([a,b])=>Math.hypot(a-x,b-y)>17))pts.push([x,y])}
+  DG.n=pts.length;
+  const cols=['#2563eb','#f97316','#ec4899','#7c3aed','#0f766e'];
+  const t=Math.max(1.4,2.6-DG.r*.25);
+  const ov=document.createElement('div');ov.className='dshow';ov.style.setProperty('--t',t+'s');
+  ov.innerHTML=`<svg viewBox="0 0 300 300" aria-label="จุดหลายจุด">${pts.map(([x,y],i)=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7" fill="${cols[i%5]}"/>`).join('')}</svg><div class="bar"></div>`;
+  const mx=Math.max(40,Math.ceil((DG.n*1.8)/10)*10);
+  const half=p=>`<div class="half ${p===1?'top':''} p${CL[p]}" data-p="${p}"><span class="lab">${N(p)}</span><div class="gv" id="gv${p}">${Math.round(mx/2)}</div>
+    <input type="range" min="5" max="${mx}" value="${Math.round(mx/2)}" data-p="${p}" aria-label="จำนวนที่กะ"><button class="lockb" data-lk="${p}">ล็อกคำตอบ</button><div class="msg"></div></div>`;
+  $('#split').innerHTML=`<div class="split">${half(1)}
+    <div class="mid"><span class="s a">${DG.s[0]}</span><span class="info">รอบ ${DG.r+1}/${DG.total} · ใกล้กว่าได้ 1 แต้ม เป๊ะได้ 2</span><button data-home>ออก</button><span class="s b">${DG.s[1]}</span></div>${half(0)}</div>`;
+  document.body.appendChild(ov);setTimeout(()=>ov.remove(),t*1000);
+}
+$('#split').addEventListener('input',e=>{if(!DG||!e.target.matches('input[type=range]'))return;const p=e.target.dataset.p;$('#gv'+p).textContent=e.target.value});
+$('#split').addEventListener('click',e=>{
+  if(!DG||!$('#split .lockb'))return;
+  const b=e.target.closest('[data-lk]');if(!b)return;const p=+b.dataset.lk;if(DG.g[p]!==null)return;
+  const hf=b.closest('.half');DG.g[p]=+hf.querySelector('input').value;hf.classList.add('chosen');hf.querySelector('.msg').textContent='ล็อกแล้ว รออีกคน…';
+  if(DG.g[0]===null||DG.g[1]===null)return;
+  const d=DG.g.map(g=>Math.abs(g-DG.n));let got=[0,0];
+  for(const q of [0,1]){if(d[q]===0)got[q]=2}
+  if(!got[0]&&!got[1]){if(d[0]<d[1])got[0]=1;else if(d[1]<d[0])got[1]=1}
+  DG.s[0]+=got[0];DG.s[1]+=got[1];DG.r++;
+  const rv=document.createElement('div');rv.className='reveal';
+  rv.innerHTML=`<div class="box"><div style="color:var(--mute)">จริง ๆ มี</div><div class="ic">${DG.n} จุด</div>
+    <div class="row"><div style="background:var(--a)">${N(0)}<br>${DG.g[0]}${got[0]?' · +'+got[0]:''}</div><div style="background:var(--b)">${N(1)}<br>${DG.g[1]}${got[1]?' · +'+got[1]:''}</div></div>
+    <button class="big">${DG.r>=DG.total?'ดูผล':'รอบต่อไป'}</button></div>`;
+  document.body.appendChild(rv);
+  rv.querySelector('button').onclick=()=>{rv.remove();
+    if(DG.r<DG.total)return dotsRound();
+    const [a,c]=DG.s;result('กะจำนวนจุด',a===c?null:a>c?0:1,{sub:`${N(0)} ${a} : ${c} ${N(1)}`},dotsStart);
+  };
+});
+
+const START={color:colorStart,odd:oddStart,stop:stopStart,sync:syncStart,c4:c4Start,simon:simStart,math:mathStart,dots:dotsStart};
 home();
 }
 </script>
